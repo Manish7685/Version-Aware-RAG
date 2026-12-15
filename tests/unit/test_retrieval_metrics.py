@@ -120,6 +120,15 @@ def test_chunk_id_resolution_requires_a_recorded_and_matching_version() -> None:
     assert harness.span_source_path(span, corpus, "T3-01") == "docs/2.0/sql/f.md"
 
 
+def test_a_versioned_source_line_id_carries_its_own_path() -> None:
+    # Edited evidence may keep a ``src:<path>:<a>-<b>`` id; the path is parsed exactly.
+    corpus = _corpus()
+    span = {"passage_id": "src:docs/1.5/sql/f.md:1-2", "text": "x", "version": "1.5"}
+    assert harness.span_source_path(span, corpus, "T3-01") == "docs/1.5/sql/f.md"
+    with pytest.raises(harness.UnresolvedEvidenceError, match=r"not under version 2\.0"):
+        harness.span_source_path({**span, "version": "2.0"}, corpus, "T3-01")
+
+
 @pytest.mark.parametrize(
     ("span", "reason"),
     [

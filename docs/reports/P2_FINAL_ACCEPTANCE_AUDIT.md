@@ -19,7 +19,7 @@ nothing is estimated.
   integration, containerization.
 - **Met with a documented deviation or limitation:** advanced retrieval (fine-tuned embedder
   implemented but not trained; five of six methods have results); version layer, abstention and
-  citations (NLI support threshold uncalibrated).
+  citations (NLI judge calibrated after the audit, see §8: θ 0.22, moderate agreement).
 - **Not met as written (scope decision):** the evaluation-as-CI regression gate (not enforced in CI;
   no regressing or neutral pull request was recorded).
 - **Not confirmed in this audit:** CI on the final merge. The last verified CI run (CI #6 at
@@ -227,3 +227,18 @@ separate host-only cache (environment only; no code or input change).
    this audit. The last verified CI run and the full local test suite were green.
 2. GitHub rendering of the four Mermaid diagrams was not checked in this audit (they render
    without errors in Mermaid CLI 11.4.2).
+
+## 8. Addendum (2026-12-15): changes after this audit
+
+Recorded so the audit is not read as the final state. Evidence is in the technical report §7.5 and
+`docs/results/`.
+
+- The NLI threshold is now calibrated (θ 0.22 on 103 labelled pairs; held-out agreement 0.773,
+  κ 0.412). Faithfulness 0.639, citation support 0.583. The labels are AI-assisted, so the
+  limitation "no independent annotation" remains; P2-R24 and R25 stay MET WITH LIMITATION with these
+  numbers replacing 0.633.
+- Answers now exist for all 25 test items (accuracy 0.818 on 22 answerable).
+- A frozen 33-item extension split and a pooled 54-item filter test replicate the filter effect.
+- A `frontend` job with 16 Vitest tests was added to CI.
+- Unchanged: the fine-tuned embedder is not trained, the gate is not enforced in CI, the scope is a
+  small pilot, and there is no demo video or hosted deployment.

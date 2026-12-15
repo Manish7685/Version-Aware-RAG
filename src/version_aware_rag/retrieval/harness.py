@@ -68,11 +68,21 @@ def span_source_path(span: dict[str, Any], corpus: RetrievalCorpus, item_id: str
     A recorded ``source_path`` is used as is. Owner-edited evidence (review import) records only
     the passage id ``chunk:<chunk_id>``: the path is then read from that chunk's metadata in the
     built corpus (an exact id lookup, no text matching); the span must record a version, and it
-    must equal the chunk's version. Anything else raises ``UnresolvedEvidenceError`` (fail closed: a
-    silently missing page would drop grade-1 qrels and distort the scores)."""
+    must equal the chunk's version. A versioned ``src:<path>:<a>-<b>`` id carries its own path.
+    Anything else raises ``UnresolvedEvidenceError`` (fail closed: a silently missing page would
+    drop grade-1 qrels and distort the scores)."""
     if span.get("source_path"):
         return str(span["source_path"])
     pid = str(span.get("passage_id") or "")
+    if (loc := _passage_lines(span)) is not None and span.get("version"):
+        # ``src:<path>:<a>-<b>`` already names the file: an exact parse, no text matching. The span
+        # must record a version and the path must sit under it, so a mislabelled or unversioned
+        # span still fails closed.
+        if loc[0].split("/")[1:2] != [str(span["version"])]:
+            raise UnresolvedEvidenceError(
+                f"{item_id}: passage {pid} is not under version {span['version']}"
+            )
+        return loc[0]
     if not pid.startswith("chunk:"):
         raise UnresolvedEvidenceError(f"{item_id}: span without source_path or chunk passage id")
     i = corpus.by_id.get(pid[len("chunk:") :])

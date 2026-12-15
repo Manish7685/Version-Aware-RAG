@@ -19,6 +19,7 @@ import argparse
 import logging
 import tomllib
 from collections import Counter
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -76,7 +77,16 @@ class _Context:
         return GenerationConfig(m.id, m.temperature, m.max_output_tokens).as_dict()
 
 
-def load_context(root: Path, config_path: Path) -> _Context:
+PlanBuilder = Callable[
+    [Sequence[ChangeRecord], d.DraftingConfig, d.PassagePool], list[d.PlannedItem]
+]
+
+
+def load_context(
+    root: Path, config_path: Path, plan_builder: PlanBuilder | None = None
+) -> _Context:
+    """The audited drafting context. ``plan_builder`` swaps the pilot plan for another one (the
+    benchmark extension); the privacy audit, prompts and corpus loading are shared."""
     cfg, _ = load_config(root / "configs/corpus.toml")
     chunking, _ = load_chunking_config(root / "configs/chunking.toml")
     manifest, problems = load_manifest(root / cfg.paths.manifest)
@@ -99,7 +109,7 @@ def load_context(root: Path, config_path: Path) -> _Context:
     return _Context(
         config=config,
         records=report.records,
-        plan=d.build_plan(report.records, config, pool),
+        plan=(plan_builder or d.build_plan)(report.records, config, pool),
         prompts=d.verify_prompts(root),
         corpus=d.load_restricted_corpus(index, chunk_dir, root / "data/evidence" / SIDECAR_FILE),
         answer_types=list(protocol["answer_types"]),

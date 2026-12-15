@@ -62,6 +62,9 @@ class SourceRef(_Strict):
         return self
 
 
+NO_CHANGE = "none"  # change_id of a page-driven control item: no behaviour change is asserted
+
+
 class ChangeRecord(_Strict):
     change_id: str
     version: Literal["1.2", "1.3", "1.4", "1.5", "2.0"]

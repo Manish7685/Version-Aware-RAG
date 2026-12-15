@@ -55,3 +55,11 @@ def test_ci_actions_are_pinned_to_commit_shas(repo_root: Path) -> None:
     uses = re.findall(r"uses:\s*(\S+)", ci)
     assert uses, "no actions found"
     assert all(re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", u) for u in uses), uses
+
+
+def test_ci_builds_and_tests_the_frontend(repo_root: Path) -> None:
+    ci = (repo_root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    assert "working-directory: frontend" in ci
+    assert "npm ci" in ci and "npm test" in ci and "npm run build" in ci
+    scripts = (repo_root / "frontend/package.json").read_text(encoding="utf-8")
+    assert '"test": "vitest run"' in scripts

@@ -21,11 +21,11 @@ answer pipeline cite it or abstain correctly?
 | Component | What it does | Status |
 |---|---|---|
 | Corpus pipeline | Pinned DuckDB docs 1.2, 1.3, 1.4 LTS, 1.5 and 2.0 (31,438 retrievable chunks), parsed and chunked deterministically; the committed manifests rebuild byte for byte | Implemented; rebuilt from a fresh clone |
-| Benchmark | Five question types (stable, version-specific, change-introduced, multi-hop, unanswerable), qrels anchored to verbatim evidence spans, automatic version-confuser hard negatives | Implemented; 52-record pilot reviewed, 40 retained, frozen into dev 15 / test 25 |
+| Benchmark | Five question types (stable, version-specific, change-introduced, multi-hop, unanswerable), qrels anchored to verbatim evidence spans, automatic version-confuser hard negatives | Implemented; 52-record pilot reviewed, 40 retained, frozen into dev 15 / test 25; a second, separate extension split of 33 items (reviewed with AI assistance) |
 | Retrieval | BM25, dense (`bge-small-en-v1.5` + FAISS), hybrid RRF, cross-encoder reranking, ColBERT-style late-interaction reranking, each with and without a metadata version filter | Implemented and evaluated |
 | Fine-tuned embedder | Hard-negative training-data pipeline with leakage checks, Colab notebook, model validation | Implemented and tested; **no model trained, not evaluated** |
 | Answering | Gemini answers grounded in retrieved passages, with citation checks, abstention and a fail-closed privacy audit | Implemented and evaluated |
-| Citation support | Local NLI scoring of citation support and faithfulness | Implemented; **threshold uncalibrated** |
+| Citation support | Local NLI scoring of citation support and faithfulness | Implemented; threshold calibrated on 103 AI-assisted labels, agreement with them moderate (κ 0.41) |
 | Evaluation gate | Deterministic regression gate for pull requests (seeded bootstrap, fixed outcome table) | Implemented; demonstrated locally; **CI job dormant** |
 | Application | FastAPI backend and React UI (ask, search, compare versions, compare methods), Docker Compose | Implemented; run from a fresh clone |
 
@@ -124,17 +124,51 @@ the [technical report](docs/reports/RAG_technical_report.md) §7). Version-filte
 | Hybrid + cross-encoder | 0.727 | 0.592 | 0.466 | 4.7 s |
 | Hybrid + ColBERT MaxSim | 0.818 | 0.509 | 0.473 | 6.5 s |
 
+![Version filter vs no filter for five retrieval methods: MRR@10 and Recall@10 rise with the filter, VCR@10 is 0.70 to 0.75 without it](docs/figures/filter_effect.svg)
+
 - **The version filter removes version confusion.** Without it, 70–75% of every method's top 10
   comes from incompatible versions, and 13–19% are version-confuser chunks of the very page and
   section holding the answer. The filter brings both to 0 and raises MRR@10 by 0.21–0.25 for every
-  method (BM25: 0.343 to 0.575). The filter comparison itself is not significance-tested.
+  method (BM25: 0.343 to 0.575). Tested on the stored raw runs (`vrag eval filter-effect`, paired
+  cluster bootstrap, Holm over 15 comparisons), all 15 changes in MRR@10, Recall@10 and nDCG@10 are
+  significant and no item is worse with the filter ([table](docs/results/filter_effect.md)). The
+  drop in VCR is by construction and is not tested.
+- **The gain depends on the version being supplied.** Only 6 of the 22 scored questions name a
+  version in their text. Filtering by a version read from the question (first mention) recovers
+  +0.03 to +0.04 MRR@10 for the five methods, against +0.21 to +0.25 when the version is supplied
+  ([table](docs/results/version_source.md)). The UI therefore asks for a version; a deployment
+  that cannot would keep most of the confusion. The reading rule was written after the test
+  questions were seen, so its coverage describes this split only.
+- **A second set of items replicates the filter result.** The extension split adds 33 items (32
+  scored for retrieval; T1 24, T3 3, T4 5, T5 1) that were not used in any earlier result, kept
+  apart from the frozen test split. On them all 15 filter changes are significant after Holm and
+  no item is worse ([table](docs/results/filter_effect_ext.md)), and again no method differs
+  significantly from filtered BM25. Pooled with the test split (54 items in 51 clusters) every
+  change is still significant and the intervals narrow: MRR@10 +0.31 to +0.38, nDCG@10 +0.25 to
+  +0.29, Recall@10 +0.13 to +0.21 ([table](docs/results/filter_effect_pooled.md)). The extension is
+  mostly stable-control (T1) questions, so its mix differs from the test split; the test split's
+  own numbers above are unchanged.
+- **For answers the filter buys coverage, not protection from wrong-version answers.** The same
+  hybrid pipeline and prompt, with and without the filter in retrieval (the prompt names the
+  version and every passage shows its own): accuracy on the 22 answerable items 0.545 unfiltered,
+  0.818 filtered; abstentions 13 of 25 against 7 of 25. No unfiltered answer was wrong-version and
+  none of its 15 citations came from an incompatible version: the model abstained instead. Six
+  items are correct only with the filter and none only without (exact sign test on those 6, p =
+  0.031; one unplanned comparison on 22 items, so read it as suggestive)
+  ([table](docs/results/answer_filter_effect.md)). The prompt's version statement and labels are
+  what allow that defence; a prompt without them was not tested.
 - **No method differs significantly from filtered BM25** after Holm correction over 24 comparisons.
   Late interaction has the highest filtered Recall@10 (difference 0.136, 95% CI [-0.079, 0.341]),
   at several seconds per query on CPU.
-- **Answers** (version-filtered hybrid, cached Gemini responses for 22 of 25 items): accuracy 0.789
-  on answerable items (15 of 19 correct; the other 4 abstained, and no answered question was wrong),
-  citation precision 0.90, abstention recall 1.00 with precision 0.43. Citation support and
-  faithfulness (local NLI, uncalibrated) are 0.633 on 16 sentences.
+- **Answers** (version-filtered hybrid, Gemini, all 25 items): accuracy 0.818 on the 22 answerable
+  items (18 correct; the other 4 abstained, and no answered question was wrong), citation precision
+  0.917, abstention recall 1.00 with precision 0.43. Three items had no response at the first
+  evaluation and were answered later with 3 Gemini requests; all three are correct. Citation
+  support and faithfulness (local NLI) are 0.583 and 0.639 over 19 sentences at the calibrated
+  threshold 0.22 (0.528 faithfulness at the uncalibrated 0.5, which scored three correct, well-cited
+  answers 0). The calibration set is 103 pairs labelled by one AI-assisted annotator and agreement
+  on 97 held-out pairs is 0.77 accuracy, κ 0.41: use these as diagnostics, not as a faithfulness
+  result.
 - **Error analysis** (author-reviewed): 103 retrieval failures across all methods and filter modes
   (lexical miss 42, wrong section 23, wrong version 20, chunk split 12, missing hop 6). All 20
   wrong-version failures occur without the filter
@@ -142,18 +176,29 @@ the [technical report](docs/reports/RAG_technical_report.md) §7). Version-filte
 
 ## Limitations
 
-- **Small benchmark:** 52 reviewed items, 40 retained (test 25, dev 15). Confidence intervals are
-  wide, and the multi-hop and unanswerable types are below their protocol targets. The items were
-  drafted with Gemini and reviewed by the author with AI assistance, so the labels are not an
-  independent human annotation.
+- **Small benchmark:** 52 reviewed pilot items, 40 retained (test 25, dev 15), plus 33 extension
+  items; 54 are scored for retrieval when pooled. Confidence intervals are narrower than before but
+  still wide, and the multi-hop and unanswerable types stay below their protocol targets (5 T4 and
+  1 T5 in the extension). The items were drafted with Gemini and reviewed by the author with AI
+  assistance, so the labels are not an independent human annotation.
 - **Fine-tuned embedder not trained:** the pipeline is implemented and tested, but no model was
   trained, so five of the six retrieval methods have results.
-- **NLI threshold uncalibrated:** citation-support and faithfulness scores use an uncalibrated
-  threshold (no labelled calibration set).
+- **NLI calibration is weak:** the threshold (0.22) was calibrated on 103 pairs labelled by one
+  AI-assisted annotator and agrees with the held-out 97 at accuracy 0.77, κ 0.41. It is not
+  calibration against independent human labels.
 - **Evaluation gate dormant:** the gate is demonstrated locally on the pre-review pilot only. It is
   not enforced in CI, because there is no separate gate split and no approved baseline.
-- **Coverage and scoring:** answer results cover 22 of 25 test items (3 had no cached response);
-  answer accuracy is a strict lower bound (only reviewed aliases are accepted).
+- **Coverage and scoring:** answer results cover all 25 test items (3 were answered after the
+  error review, which still lists them as excluded); answer accuracy is a strict lower bound (only
+  reviewed aliases are accepted).
+- **Extension reviewed with AI assistance:** of 42 drafted candidates, 33 were accepted (9 rejected:
+  four multi-hop items where one passage already answers, one that needs a multi-sentence answer,
+  one change that is not new in its version, and three unanswerable questions with a documented
+  alternative or a duplicate). The
+  decisions were proposed by an AI assistant and confirmed by the author (reviewer label `owner
+  (AI-assisted)`); the author's confirmation, not an independent annotator, is the check.
+  One accepted edit (X-T4-12) lists both candidate setting names in its question, which makes
+  that single item easier than a fresh question would be.
 - **Scope:** late interaction reranks the hybrid top 100 rather than searching a full token-level
   index; release notes and posts are never sent to the model, so changelog evidence is not used for
   answering; local Docker is the only deployment, with no authentication or rate limiting.
@@ -167,6 +212,9 @@ Full list: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 | [`REPRODUCE.md`](REPRODUCE.md) | Every step from a fresh clone to the reported numbers |
 | [`docs/reports/RAG_technical_report.md`](docs/reports/RAG_technical_report.md) | Method, full results with CIs, error analysis and the evaluation gate |
 | [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) | Scope decisions and limitations |
+| [`docs/results/filter_effect.md`](docs/results/filter_effect.md) | Version filter on vs off, per method, with CIs and Holm-corrected tests |
+| [`docs/results/filter_effect_ext.md`](docs/results/filter_effect_ext.md), [`docs/results/filter_effect_pooled.md`](docs/results/filter_effect_pooled.md) | Filter test on the extension split alone and pooled with the test split |
+| [`docs/results/version_source.md`](docs/results/version_source.md), [`docs/results/answer_filter_effect.md`](docs/results/answer_filter_effect.md) | Filter gain when the version is read from the question; filtered vs unfiltered answers |
 | [`docs/benchmark/datasheet.md`](docs/benchmark/datasheet.md) | Benchmark datasheet: composition, review and splits |
 | [`docs/architecture.md`](docs/architecture.md) | Architecture diagrams |
 | [`docs/design/RAG-M1_design.md`](docs/design/RAG-M1_design.md) | Design: hypotheses, benchmark protocol and evaluation plan |

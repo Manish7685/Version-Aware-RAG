@@ -102,8 +102,14 @@ class AnswerPipeline:
             version=version or "(any version)", question=question, context="\n\n".join(parts)
         )
 
-    def answer(self, question: str, version: str | None) -> Answer:
-        hits = [c for c, _ in self.retriever.retrieve(question, version, self.k)]
+    def answer(
+        self, question: str, version: str | None, *, filter_retrieval: bool = True
+    ) -> Answer:
+        """Answer for ``version``. With ``filter_retrieval=False`` the retriever sees no version
+        filter, but the prompt still names ``version`` and every passage carries its own version
+        label: this isolates what version-confused evidence does to the answer."""
+        scope = version if filter_retrieval else None
+        hits = [c for c, _ in self.retriever.retrieve(question, scope, self.k)]
         if not hits:
             return Answer(
                 question,
@@ -232,7 +238,12 @@ def matches(
     )
 
 
-def score_item(item: dict[str, Any], ans: Answer, qrels: dict[str, int]) -> dict[str, Any]:
+def score_item(
+    item: dict[str, Any],
+    ans: Answer,
+    qrels: dict[str, int],
+    compatible: Callable[[str], bool] | None = None,
+) -> dict[str, Any]:
     t5 = item["type"] == "T5"
     out: dict[str, Any] = {
         "draft_id": item["draft_id"],
@@ -266,6 +277,10 @@ def score_item(item: dict[str, Any], ans: Answer, qrels: dict[str, int]) -> dict
             out["version_outcome"] = "unresolved"
         else:
             out["version_outcome"] = "correct"
+    if ans.citations and compatible is not None:
+        out["cited_incompatible"] = sum(1 for c in ans.citations if not compatible(c)) / len(
+            ans.citations
+        )
     if ans.citations:
         out["citation_precision"] = sum(1 for c in ans.citations if qrels.get(c, 0) >= 1) / len(
             ans.citations
@@ -290,6 +305,7 @@ def aggregate(scores: list[dict[str, Any]]) -> dict[str, Any]:
     f1 = 2 * prec * rec / (prec + rec) if abst and t5 and (prec + rec) else float("nan")
     cp = [s["citation_precision"] for s in scores if "citation_precision" in s]
     er = [s["evidence_recall"] for s in scores if "evidence_recall" in s]
+    ci = [s["cited_incompatible"] for s in scores if "cited_incompatible" in s]
     return {
         "items": len(scores),
         "answer_accuracy_resolved": sum(1 for s in resolved if s["correct"]) / len(resolved)
@@ -317,6 +333,7 @@ def aggregate(scores: list[dict[str, Any]]) -> dict[str, Any]:
         else float("nan"),
         "citation_precision": sum(cp) / len(cp) if cp else float("nan"),
         "evidence_recall": sum(er) / len(er) if er else float("nan"),
+        "cited_incompatible_rate": sum(ci) / len(ci) if ci else float("nan"),
         "flags": {
             f: sum(1 for s in scores if f in s["flags"])
             for f in sorted({f for s in scores for f in s["flags"]})

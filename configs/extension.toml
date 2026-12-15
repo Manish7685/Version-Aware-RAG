@@ -1,0 +1,13 @@
+# Benchmark extension (separate from the frozen pilot splits). See
+# src/version_aware_rag/benchmark/extension.py. Counts are drafting REQUESTS; many drafts are
+# rejected by the automatic checks or by the owner's review, so the final item count is lower.
+# The model, quota limits and change hints come from configs/drafting.toml.
+[extension]
+T1 = 30   # stable controls: unused pages, content identical in all five versions
+T3 = 19   # one further change-introduced question per eligible pilot-candidate change
+T4 = 24   # multi-hop: two unused pages of one directory in one version (low yield expected)
+T5 = 6    # unanswerable: (change, earlier version) targets the pilot did not draft
+salt = "vrag-ext-v1"
+min_chunk_chars = 300
+t4_max_chunk_chars = 1500
+t3_pages = 4

@@ -29,6 +29,7 @@ from version_aware_rag.retrieval.methods import (
 from version_aware_rag.settings import Settings
 
 RESULTS = Path("results/retrieval")
+RESULTS_EXT = Path("results/retrieval_ext")  # the benchmark extension, never mixed with RESULTS
 ALL_METHODS = ("bm25", "dense", "finetuned", "hybrid", "rerank", "late")
 
 
@@ -88,7 +89,7 @@ def add_retrieval_commands(sub: argparse._SubParsersAction[argparse.ArgumentPars
     r.add_argument("--resamples", type=int, default=10_000)
     r.add_argument(
         "--split",
-        choices=("auto", "pilot", "dev", "test"),
+        choices=("auto", "pilot", "dev", "test", "ext"),
         default="auto",
         help="auto: the frozen test split once it exists, otherwise the pilot items.",
     )
@@ -105,6 +106,15 @@ def add_retrieval_commands(sub: argparse._SubParsersAction[argparse.ArgumentPars
     from version_aware_rag.retrieval.errors import add_error_commands
 
     add_error_commands(ea)
+    from version_aware_rag.retrieval.filter_effect import add_filter_effect_command
+
+    add_filter_effect_command(ea)
+    from version_aware_rag.answer.answer_effect import add_answer_effect_command
+
+    add_answer_effect_command(ea)
+    from version_aware_rag.retrieval.version_source import add_version_source_command
+
+    add_version_source_command(ea)
 
 
 def _cmd_build(args: argparse.Namespace, settings: Settings) -> int:
@@ -194,6 +204,10 @@ def eval_items(root: Path, split: str = "auto") -> tuple[list[dict[str, Any]], s
     the review is complete, else the V0 drafts, labelled provisional."""
     from version_aware_rag.retrieval import finetune as ft
 
+    if split == "ext":
+        if not (root / ft.SPLIT_DIR / "ext_manifest.json").is_file():
+            raise FileNotFoundError("split 'ext' is not frozen (run benchmark ext freeze)")
+        return ft.load_split(root, "ext"), "frozen ext split (extension, owner-reviewed, V2)"
     frozen = (root / ft.SPLIT_DIR / "test_manifest.json").is_file()
     if split in ("dev", "test") or (split == "auto" and frozen):
         name = "test" if split == "auto" else split
@@ -244,7 +258,8 @@ def _cmd_eval(args: argparse.Namespace, settings: Settings) -> int:
         print(f"RESULT: INVALID (unresolved evidence: {exc}; nothing written)")
         return 1
     summary = harness.summarise(evaluated, runs, n_resamples=args.resamples, slices=info["slices"])
-    out = args.root / RESULTS
+    results = RESULTS_EXT if args.split == "ext" else RESULTS
+    out = args.root / results
     out.mkdir(parents=True, exist_ok=True)
     payload = {"label": label, "info": info, **summary, "corpus_chunks": len(corpus.chunks)}
     (out / "summary.json").write_text(json.dumps(payload, indent=1, sort_keys=True) + "\n", "utf-8")
@@ -264,5 +279,5 @@ def _cmd_eval(args: argparse.Namespace, settings: Settings) -> int:
             f"recall@10 {mm['recall@10']['mean']:.3f} mrr@10 {mm['mrr@10']['mean']:.3f} "
             f"ndcg@10 {mm['ndcg@10']['mean']:.3f} vcr@10 {mm['vcr@10']['mean']:.3f}"
         )
-    print(f"RESULT: DONE (wrote {RESULTS.as_posix()}/summary.json, report.md and runs.jsonl)")
+    print(f"RESULT: DONE (wrote {results.as_posix()}/summary.json, report.md and runs.jsonl)")
     return 0

@@ -22,7 +22,8 @@ blocks injected regressions, but its tolerances are uncalibrated design defaults
 enforced in CI (its GitHub Actions job is dormant). On the frozen,
 owner-reviewed test split (25 items, a small pilot), the version filter is the dominant effect (it
 removes version confusion entirely and raises MRR@10 by 0.21-0.25 for every method), while no learned
-method differs significantly from filtered BM25.
+method differs significantly from filtered BM25. A second 33-item extension split and a pooled analysis (§7.5)
+replicate the filter effect.
 
 ## 1. Problem and research question
 
@@ -266,6 +267,42 @@ runs: T1-20, T2-07@1.5 and T4-13.
 The filter on/off comparison for every method is the main ablation (§7.1). The fine-tuned embedder
 was not trained and a full late-interaction index was not built (owner decisions; §9).
 
+### 7.5 Additions after the audit (2026-12)
+
+These were produced after the frozen-test analysis above and do not change it. Raw runs and
+generated tables are under `docs/results/`; each is one command (see `REPRODUCE.md`).
+
+- **Answers for all 25 items.** The 3 items without a cached response were generated (25 Gemini
+  requests in total across the later runs, ledger-checked). Hybrid, version-filtered: accuracy
+  0.818 (18 of 22 answerable), over-abstention 0.182, abstention precision/recall 0.429/1.000,
+  citation precision 0.917, evidence recall 0.625, T2 version accuracy 0.600, wrong-version rate 0.000.
+  This replaces the 22-item table in §7.2.
+- **Filter effect on answers.** Same prompt, model and decoding; only the retrieval filter differs.
+  Accuracy 0.545 unfiltered vs 0.818 filtered. Six items are correct only with the filter and none
+  only without (exact sign test p = 0.031, one unplanned comparison on 22 items). Unfiltered
+  retrieval did **not** produce wrong-version answers: the prompt labels each passage with its
+  version and the model abstained instead (0 of 12 answers cited an incompatible-version passage).
+  The filter therefore buys coverage, not protection from confident wrong answers, in this setup.
+  A prompt without version labels was not tested.
+- **The gain needs a supplied version.** Only 6 of the 22 scored questions name a version. Reading the
+  version from the question text recovers +0.03 to +0.04 MRR@10 against +0.21 to +0.25 when the
+  version is supplied (`docs/results/version_source.md`). The extraction rule was written after the
+  test questions were seen.
+- **Second item set.** An extension split of 33 items (32 scored; 42 AI-drafted candidates, reviewed
+  25 accepted, 6 minor edit, 2 major edit, 9 rejected) was frozen without touching the test split
+  (dev and test files byte-identical). On it, all 15 filter-effect comparisons are significant after
+  Holm correction with no item worse, and no method differs significantly from filtered BM25.
+  Pooled with the test split (54 scored items, 51 clusters): MRR@10 +0.31 to +0.38, nDCG@10 +0.25
+  to +0.29, Recall@10 +0.13 to +0.21, all significant (`docs/results/filter_effect_pooled.md`).
+  The extension is mostly T1 (24 of 33), unlike the test split's mix. It contains no new T2/T3
+  change entries. One item (X-T4-12) names both candidate settings in its question and is easier
+  than intended.
+- **NLI calibration.** θ = 0.22, fitted on 103 labelled pairs; on the 97 held-out pairs agreement
+  accuracy is 0.773 and Cohen's kappa 0.412 (moderate). Rescored hybrid answers: citation support
+  0.583, faithfulness 0.639 (0.528 at the old θ = 0.5, which was not calibrated).
+- **Annotator independence.** The extension review and the NLI labels were proposed by an AI
+  assistant and confirmed by the author, as for the pilot. Neither is independent annotation.
+
 ## 8. Evaluation-as-CI gate
 
 `vrag eval gate check` compares per-question Recall@10, nDCG@10, Recall@10 on T2 and VCR@10 of the
@@ -303,7 +340,8 @@ The complete list is in [`docs/LIMITATIONS.md`](../LIMITATIONS.md). The ones tha
 - The matcher is deliberately strict; correct answers in another surface form count as wrong.
 - Late interaction is evaluated as a reranker, not as a full token-level index.
 - The fine-tuned embedder was not trained (owner decision).
-- The NLI judge is uncalibrated and small; Tier M numbers are diagnostics.
+- The NLI judge is small. θ was calibrated to 0.22 after the audit (§7.5) but agreement with the
+  labels is only moderate (κ 0.41) and the labels are AI-assisted, so Tier M numbers are diagnostics.
 - The CI gate is demonstrated locally on the pre-review pilot (calibration scenarios and demo
   patches), not enforced on a separate split.
 - Coverage differs by evaluation (§7): retrieval scores 22 of 25 test items (3 unanswerable T5),

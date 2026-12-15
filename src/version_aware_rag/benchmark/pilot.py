@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from version_aware_rag.benchmark.inventory import ChangeRecord
+from version_aware_rag.benchmark.inventory import NO_CHANGE, ChangeRecord
 from version_aware_rag.corpus.compat import is_compatible
 from version_aware_rag.evidence.models import RESTRICTED_SOURCE_KINDS
 from version_aware_rag.evidence.verify import ClaimSource
@@ -183,9 +183,12 @@ def v1_check(
             and set(x["restricted_refs"])
             <= {f"{s.source_kind}:{s.source_path}:{s.line_start}-{s.line_end}" for s in rec.sources}
         )
-        res.checks["inventory"] = "pass" if inv_ok else "fail"
-        if not inv_ok:
-            res.reasons.append("inventory_mismatch")
+        if x["change_id"] == NO_CHANGE:  # a page-driven control item asserts no change
+            res.checks["inventory"] = "not_applicable"
+        else:
+            res.checks["inventory"] = "pass" if inv_ok else "fail"
+            if not inv_ok:
+                res.reasons.append("inventory_mismatch")
         # Probe consistency needs canonical observations for the item's probes (design §3.3); until
         # they are ingested the check is pending, never a pass.
         res.checks["probe_consistency"] = "not_applicable" if not x["probe_ids"] else "pending"

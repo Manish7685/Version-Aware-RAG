@@ -61,6 +61,9 @@ def add_benchmark_commands(sub: argparse._SubParsersAction[argparse.ArgumentPars
     validate.set_defaults(handler=_cmd_validate)
     add_draft_commands(actions)
     add_pilot_commands(actions)
+    from version_aware_rag.benchmark.extension_commands import add_extension_commands
+
+    add_extension_commands(actions)
 
 
 def _cmd_validate(args: argparse.Namespace, settings: Settings) -> int:

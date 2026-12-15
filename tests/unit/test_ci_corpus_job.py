@@ -54,6 +54,7 @@ def test_existing_jobs_and_triggers_are_preserved() -> None:
     assert jobs == [
         "checks",
         "pre-commit",
+        "frontend",
         "linux-probe-check",
         "secret-scan",
         "corpus-rebuild",

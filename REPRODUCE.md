@@ -111,3 +111,16 @@ The record of which of these steps were executed, on which tree, with which resu
 fresh clone of `main` (2026-11-24) steps §1, §2, §3, the §5 retrieval evaluation and §7 were run
 and passed; the retrieval results were identical to the development repository's (latency
 excluded). The §5 answer evaluation and §8 were run in the development repository.
+
+## Later analyses (2026-12)
+
+Each reads stored runs and writes under `docs/results/` with `--publish`:
+
+```bash
+uv run vrag eval filter-effect --publish        # paired bootstrap, filtered vs unfiltered retrieval
+uv run vrag eval answer-filter --publish        # answer-level comparison (needs both answer runs)
+uv run vrag eval version-source --publish       # version supplied vs read from the question
+```
+
+The extension split is described in `benchmark/review/EXT_README.md`. Answer generation calls Gemini
+and needs `VRAG_GEMINI_API_KEY`; everything above runs offline from stored files.

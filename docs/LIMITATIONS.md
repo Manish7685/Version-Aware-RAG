@@ -10,7 +10,7 @@ computed on.
 
 | Area | Roadmap / design target | What P2 delivers | Decision |
 |---|---|---|---|
-| Benchmark size (M4) | about 500 items (design), later about 200 (planning) | 52 reviewed items, 40 retained after review: test 25, dev 15 (split by change, 0 leakage) | Small pilot; no expansion |
+| Benchmark size (M4) | about 500 items (design), later about 200 (planning) | 52 reviewed items, 40 retained after review: test 25, dev 15 (split by change, 0 leakage) | Small pilot plus a separate extension split of 33 items (`vrag benchmark ext`, `benchmark/review/EXT_README.md`) reviewed with AI assistance (reviewer `owner (AI-assisted)`); 54 items are scored for retrieval when pooled |
 | CI-gate split (M9) | 120 V2 items in a separate split | none; the gate is demonstrated locally with neutral, benign and injected scenarios and two demo patches (`docs/gate_demo/`); the CI job `eval-gate` stays dormant | Local demonstration only; the test split is not reused as a gate |
 | Fine-tuned embedder (M6) | bge-small fine-tuned on dev-split pairs (Colab) | not trained; the code path (`finetune-data`, Colab notebook, `index check-model`, `finetuned` method) exists and is tested but has no model | Documented as not trained |
 | Citation support / faithfulness (M7, Tier M) | NLI judge calibrated on owner labels with agreement reported | scores from the local NLI model at an **uncalibrated** threshold θ = 0.5; reported as diagnostics only | No labelling; uncalibrated |
@@ -43,9 +43,19 @@ computed on.
   faithfulness numbers are not comparable to calibrated judges.
 - The CI gate's thresholds (τ, C) are the design defaults; the scaling direction was approved (D5)
   but no numbers were calibrated for an enforced split, because none exists.
-- The final answer evaluation used cached Gemini responses only (no new requests): 3 of the 25 test
-  items had no cached response (the two released T2-H01 items and the edited T3-06) and are reported
-  as missing; answer metrics are given on the 22 answered items. No BM25 answer run exists.
+- The answer-level filter comparison (`vrag eval answer-filter`) is one model, one prompt that names
+  the version and labels each passage, one retriever (hybrid), 25 items and 22 answerable: the
+  exact sign test has 6 disagreements. It shows abstention, not wrong-version answers, as the
+  failure mode; it does not show what a prompt without version labels would do.
+- The version-source analysis (`vrag eval version-source`) reads the version with a rule written
+  after the test questions were seen, and only first mentions in the question text count; its
+  coverage (6 of 22) is a description of this split, not a held-out estimate.
+- The first final answer evaluation used cached Gemini responses only: 3 of the 25 test items had
+  no cached response (the two released T2-H01 items and the edited T3-06). They were answered on
+  2026-12-15 (3 Gemini requests) and the answer metrics now cover all 25 items. The error review
+  predates this, so its answer accounting still lists those three as excluded. The citation-support
+  and faithfulness scores come from an uncalibrated NLI judge that scores several correct, well-cited
+  answers 0; they are diagnostic only. No BM25 answer run exists.
 - The gate is demonstrated only on the pre-review pilot (38 retrieval-eligible V0 drafts): demo
   patches and the design §6.4 calibration scenarios. It was never run as a gate on the frozen test
   split, and its thresholds were not calibrated for an enforced split.
@@ -79,6 +89,7 @@ the pinned docs commit; four known `validate` warnings).
 
 ## 6. What would lift these limitations
 
-Scaling the benchmark with an inventory extension and a second review round; a separate ci-gate
-split; the Colab fine-tune; owner NLI labels; a hosted deployment with authentication. None is
-planned.
+A larger extension with new change-inventory entries for more version-specific (T2/T3) items (the
+extension has only 3 T3, 5 T4 and 1 T5 items); an independent second annotator for the extension
+and for the 200 NLI pairs; a separate ci-gate split; the Colab fine-tune (only meaningful with more
+dev items than the 15 there are today); a hosted deployment with authentication.

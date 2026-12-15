@@ -104,6 +104,12 @@ def add_answer_commands(eval_actions: argparse._SubParsersAction[argparse.Argume
     a.add_argument(
         "--offline", action="store_true", help="Use cached responses only; never call Gemini."
     )
+    a.add_argument(
+        "--unfiltered",
+        action="store_true",
+        help="Retrieve without the version filter (the prompt still names the version). "
+        "Writes summary_<method>_unfiltered.json; the filtered results are never touched.",
+    )
     a.set_defaults(handler=_cmd_answers)
 
 
@@ -135,14 +141,20 @@ def _cmd_answers(args: argparse.Namespace, settings: Settings) -> int:
 
     def run_all() -> None:
         for x in items:
+            v, filt = x["target_version"], not args.unfiltered
+            mask = corpus.mask(v)
+
+            def compatible(cid: str, mask: list[bool] = mask) -> bool:
+                return bool(mask[corpus.by_id[cid]])
+
             try:
-                ans = pipe.answer(x["question"], x["target_version"])
+                ans = pipe.answer(x["question"], v, filter_retrieval=filt)
             except Exception as exc:  # fatal API or quota error: stop sending, keep results
                 stopped.append(type(exc).__name__)
                 pipe.generator = None
-                ans = pipe.answer(x["question"], x["target_version"])  # cache or no_generator
+                ans = pipe.answer(x["question"], v, filter_retrieval=filt)  # cache or no_generator
             answers.append({"draft_id": x["draft_id"], **ans.as_dict()})
-            scores.append(score_item(x, ans, harness.qrels_for(x, corpus)))
+            scores.append(score_item(x, ans, harness.qrels_for(x, corpus), compatible))
 
     if generator is None:
         run_all()
@@ -156,17 +168,19 @@ def _cmd_answers(args: argparse.Namespace, settings: Settings) -> int:
     payload = {
         "label": label,
         "method": args.method,
-        "version_filtered": True,
+        "version_filtered": not args.unfiltered,
         "aggregate": agg,
         "scores": scores,
     }
-    (out / f"summary_{args.method}.json").write_text(
+    tag = "_unfiltered" if args.unfiltered else ""
+    (out / f"summary_{args.method}{tag}.json").write_text(
         json.dumps(payload, indent=1, sort_keys=True) + "\n", "utf-8"
     )
-    (out / f"answers_{args.method}.jsonl").write_text(
+    (out / f"answers_{args.method}{tag}.jsonl").write_text(
         "".join(json.dumps(a, sort_keys=True) + "\n" for a in answers), "utf-8"
     )
-    print(f"items: {len(items)} ({label}); method {args.method}, version-filtered")
+    mode = "unfiltered retrieval" if args.unfiltered else "version-filtered"
+    print(f"items: {len(items)} ({label}); method {args.method}, {mode}")
     for k, v in agg.items():
         print(f"  {k}: {v if not isinstance(v, float) else round(v, 3)}")
     no_gen = agg["flags"].get("no_generator", 0)
