@@ -123,20 +123,26 @@ jobs:
     name: secret scan (gitleaks)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Job-level permissions replace the workflow default for this job only. gitleaks-action lists
-    # a pull request's commits (GET /repos/{owner}/{repo}/pulls/{n}/commits), which needs
-    # pull-requests: read on a private repository; contents: read is restated for checkout.
     permissions:
       contents: read
-      pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+      # The pinned binary over the FULL history. (gitleaks-action scans `<first>^..<head>` on a
+      # new repository or branch, which fails on a root commit without scanning anything.)
+      - name: Install gitleaks (checksum-verified)
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: "8.24.3"
+          GITLEAKS_SHA256: "9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c"
+        run: |
+          f="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$f" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$f"
+          echo "${GITLEAKS_SHA256}  $f" | sha256sum -c -
+          tar -xzf "$f" gitleaks
+      - name: Scan all commits
+        run: ./gitleaks git --redact --verbose --exit-code 1 .
 
   corpus-rebuild:
     # RAG-M3 S6a (docs/design/RAG-M3_S6_ci.md §3). Two independent fresh checkouts each fetch the
