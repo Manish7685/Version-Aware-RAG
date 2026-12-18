@@ -65,18 +65,15 @@ def test_existing_jobs_and_triggers_are_preserved() -> None:
 
 def test_permissions_stay_contents_read_only() -> None:
     text = _text()
-    # The workflow default plus exactly one job-level block: the secret scan, which needs
-    # pull-requests: read for gitleaks-action to list a pull request's commits.
+    # The workflow default plus exactly one job-level block: the secret scan's, read-only.
     assert re.findall(r"^[ \t]*permissions:.*$", text, flags=re.MULTILINE) == [
         "permissions:",
         "    permissions:",
     ]
     assert "\npermissions:\n  contents: read\n\n" in text
     secret_scan = _job("secret-scan")
-    assert (
-        "\n    permissions:\n      contents: read\n      pull-requests: read\n    steps:"
-        in secret_scan
-    )
+    assert "\n    permissions:\n      contents: read\n    steps:" in secret_scan
+    assert "./gitleaks git --redact --verbose --exit-code 1 ." in secret_scan  # full history
     for name in ("checks", "pre-commit", "linux-probe-check", "corpus-rebuild", "eval-gate"):
         assert "permissions:" not in _job(name)  # every other job inherits contents: read
     assert not re.search(r":\s*write\b", text)
