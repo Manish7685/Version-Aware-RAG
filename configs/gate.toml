@@ -7,4 +7,4 @@
 
 [gate]
 method = "hybrid"
-baseline_sha256 = ""
+baseline_sha256 = "0fad9ee939ac46fb9bbfceaa5116c379363d8000a10bd22a5db7c24a63fd6862"

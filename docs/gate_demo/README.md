@@ -1,9 +1,9 @@
-# CI gate demonstration patches (RAG-M9, local demonstration only)
+# CI gate demonstration patches (RAG-M9)
 
-**Status (owner decision, small-pilot scope):** the gate is demonstrated locally only. There is no
-separate ci-gate split, no approved baseline (`configs/gate.toml` has an empty `baseline_sha256`)
-and the `eval-gate` GitHub Actions job is dormant. No demonstration branches or pull requests were
-created, and none are planned.
+**Status (2026-12-19):** the gate is enforced in CI on the 48-item gate split. Re-run on that split
+with the enforced gate (`vrag eval gate check --method hybrid`): the regressing patch gives **BLOCK,
+exit 1** (nDCG@10 R̄ +0.314, Recall@10 R̄ +0.217, VCR@10 R̄ +0.787) and the neutral patch **PASS,
+exit 0**. The table below is the original pilot run.
 
 Two patches against the code, used for the local demonstration on the pre-review pilot:
 

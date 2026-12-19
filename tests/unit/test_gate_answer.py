@@ -69,12 +69,34 @@ def test_a_gross_drop_blocks_and_stale_or_nan_is_error() -> None:
     clusters = {i: i for i in base}
     types = {i: i.split("-")[0] for i in base}
     overall, results, _ = gate.decide(base, cand, clusters, types, resamples=500)
-    assert overall == "BLOCK" and all(r.outcome == "BLOCK" for r in results)
+    assert overall == "BLOCK" and all(r.outcome == "BLOCK" for r in results if r.gated)
+    assert [r.metric for r in results if not r.gated] == ["recall@10_t2"]  # 10 T2 items < 20
     assert results[0].worst_items == tuple(sorted(base)[:10])  # ties broken by item_id
     assert gate.decide(base, {**cand, "extra": cand["T1-00"]}, clusters, types)[0] == "ERROR"
     bad = {**cand, "T1-00": {**cand["T1-00"], "ndcg@10": float("nan")}}
     assert gate.decide(base, bad, clusters, types, resamples=200)[0] == "ERROR"
     assert gate.EXIT["BLOCK"] == 1 and gate.EXIT["WARN"] == 0 and gate.EXIT["ERROR"] == 2
+
+
+def test_tolerances_scale_with_the_split_d5() -> None:
+    t = gate.tolerances(45, 3)
+    assert t["recall@10"] == (Fraction(3, 45), Fraction(7, 45), True)  # 3/n, 7/n above design
+    assert t["recall@10_t2"][2] is False  # fewer than 20 T2 items: reported, not gated
+    assert t["ndcg@10"] == (Fraction("0.020"), Fraction("0.050"), True)  # unchanged
+    big = gate.tolerances(400, 40)
+    assert big["recall@10"][:2] == (Fraction("0.025"), Fraction("0.060"))  # design floor
+    assert big["recall@10_t2"] == (Fraction("0.050"), Fraction("0.100"), True)
+    assert gate.tolerances(100, 20)["recall@10_t2"] == (Fraction(2, 20), Fraction(4, 20), True)
+
+
+def test_an_ungated_t2_drop_is_reported_but_does_not_block() -> None:
+    base = _scores(20, "1", 0.9, "0")
+    cand = {i: ({**s, "recall@10": "0"} if i == "T2-01" else s) for i, s in base.items()}
+    clusters = {i: i for i in base}
+    types = {i: i.split("-")[0] for i in base}
+    overall, results, _ = gate.decide(base, cand, clusters, types, resamples=500)
+    t2 = next(r for r in results if r.metric == "recall@10_t2")
+    assert t2.outcome == "not gated" and t2.band != "none" and overall != "BLOCK"
 
 
 # ------------------------------------------------------------------------------------ answers
