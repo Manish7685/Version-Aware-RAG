@@ -79,9 +79,8 @@ def granularity(scores: dict[str, dict[str, Any]]) -> dict[str, Any]:
     n = len(scores)
     n_t2 = sum(1 for s in scores.values() if s["type"] == "T2")
     out: dict[str, Any] = {"items": n, "t2_items": n_t2}
-    for metric, (tau_s, cap_s) in gate.TOLERANCES.items():
+    for metric, (tau, cap, gated) in gate.tolerances(n, n_t2).items():
         size = n_t2 if metric == "recall@10_t2" else n
-        tau, cap = Fraction(tau_s), Fraction(cap_s)
         one = Fraction(1, size) if size else None
         out[metric] = {
             "tau": float(tau),
@@ -91,6 +90,7 @@ def granularity(scores: dict[str, dict[str, Any]]) -> dict[str, Any]:
             "items_to_reach_cap": float(cap / one) if one else None,
             "single_item_can_block": bool(one and one >= cap),
             "single_item_reaches_tau": bool(one and one >= tau),
+            "gated": gated,
         }
     return out
 
@@ -136,8 +136,8 @@ def render(label: str, gran: dict[str, Any], rows: list[dict[str, Any]]) -> str:
         f"# Gate calibration ({label})",
         "",
         f"Items: {gran['items']} retrieval-eligible, of which T2: {gran['t2_items']}. "
-        "Thresholds are the design §6.3 values; this report does not change them "
-        "(IR-9: owner approval).",
+        "Thresholds are the design §6.3 values scaled by the D5 rule (`gate.tolerances`); "
+        "changing them needs owner approval (IR-9).",
         "",
         "## Granularity",
         "",
@@ -153,7 +153,7 @@ def render(label: str, gran: dict[str, Any], rows: list[dict[str, Any]]) -> str:
             f"{'n/a' if one is None else f'{one:.4f}'} | "
             f"{'n/a' if g['items_to_reach_tau'] is None else f'{g["items_to_reach_tau"]:.1f}'} | "
             f"{'n/a' if g['items_to_reach_cap'] is None else f'{g["items_to_reach_cap"]:.1f}'} | "
-            f"{'YES' if g['single_item_can_block'] else 'no'} |"
+            f"{('YES' if g['single_item_can_block'] else 'no') if g['gated'] else 'not gated'} |"
         )
     lines += [
         "",

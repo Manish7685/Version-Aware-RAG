@@ -17,9 +17,8 @@ retrieval configurations (a sixth, a fine-tuned embedder, is implemented but was
 with and without a metadata version filter, on one harness with
 paired cluster bootstrap confidence intervals, and add a citation-grounded answer pipeline that
 abstains when evidence is missing. Finally we implement a deterministic evaluation gate for pull
-requests and demonstrate it locally on the pre-review pilot only: there it passes a neutral change and
-blocks injected regressions, but its tolerances are uncalibrated design defaults and it is not
-enforced in CI (its GitHub Actions job is dormant). On the frozen,
+requests and enforce it in CI on a 48-item gate split disjoint from the test split: it passes a
+neutral and four benign changes and blocks all four injected regressions (§8). On the frozen,
 owner-reviewed test split (25 items, a small pilot), the version filter is the dominant effect (it
 removes version confusion entirely and raises MRR@10 by 0.21-0.25 for every method), while no learned
 method differs significantly from filtered BM25. A second 33-item extension split and a pooled analysis (§7.5)
@@ -135,7 +134,7 @@ The earlier provisional results on the unreviewed pilot are in
 |---|---|---|
 | Retrieval (§7.1) | 22 | T5-02, T5-08, T5-12: unanswerable by design, no evidence to retrieve (scored only for abstention in §7.2) |
 | Answers (§7.2) | 22 | T2-H01@1.5, T2-H01@2.0, T3-06: no cached Gemini response, and no new requests were made (a run limitation, not a benchmark property); the three T5 items *are* covered here |
-| CI gate (§8) | none of the test items | demonstrated only on the pre-review 50-item pilot |
+| CI gate (§8) | none of the test items | 48-item gate split (dev 15 + extension 33) |
 
 The two sets of 22 are different: retrieval covers the three items without a cached answer, and the
 answer evaluation covers the three unanswerable T5 items.
@@ -312,11 +311,25 @@ a fixed outcome table (PASS, PASS + note, WARN, BLOCK, ERROR) and worst-of combi
 corpus change makes the baseline stale (ERROR); a configuration change is what a pull request
 changes and is gated. The baseline must match the sha256 the owner records in `configs/gate.toml`.
 
-**Local demonstration only (owner decision), on the pre-review pilot.** There is no separate ci-gate
-split, so the enforced gate (`vrag eval gate check`) reports **ERROR, exit 2**, by design, and the
-GitHub Actions job `eval-gate` stays dormant. The gate was demonstrated with the `--provisional` dry
-run on the 50-item pilot before the owner review (38 retrieval-eligible V0 drafts; never on the frozen
-test split as a gate):
+**Enforced in CI (2026-12-19).** The gate split is every item of the frozen dev and extension splits
+(48 owner-reviewed items, 45 retrieval-eligible, 3 of them T2; disjoint from the test split by item
+and draft id, though one extension item shares change `chg-2.0-10` with a test item). Tolerances follow
+the approved D5 rule: nDCG@10 and VCR@10 keep τ 0.02 and C 0.05; Recall@10 uses 3/n and 7/n (0.067,
+0.156) so one item cannot block; T2 Recall@10 is reported but not gated below 20 T2 items. The
+baseline (`benchmark/gate/baseline.json`, hybrid) is pinned by sha256 in `configs/gate.toml`, and the
+`eval-gate` job rebuilds the corpus and indexes and runs `vrag eval gate check` on every push and pull
+request. Results on this split (`docs/results/gate_calibration.md`):
+
+- Calibration (design §6.4): the neutral change and four benign changes PASS; four of four injected
+  regressions BLOCK (version filter removed, fusion depth 3, 10% of chunks deleted, dense only).
+- Demo patches (`docs/gate_demo/`): removing the version filter gives **BLOCK, exit 1** (nDCG@10 R̄
+  +0.314, Recall@10 R̄ +0.217, VCR@10 R̄ +0.787); the docstring-only change gives **PASS, exit 0**.
+
+With 45 items the gate catches only clear regressions; and because its items are dev and extension
+items, they are not held out from development decisions the way the test split is.
+
+**Earlier, before the review (historical):** the gate was demonstrated with the `--provisional` dry
+run on the 50-item pilot (38 retrieval-eligible V0 drafts; never on the frozen test split as a gate):
 
 - Demo patches (`docs/gate_demo/`, 2026-11-23): removing the version filter gives **BLOCK, exit 1**
   (nDCG@10 R̄ +0.256, Recall@10 R̄ +0.136, VCR@10 R̄ +0.737); a docstring-only change gives
@@ -326,9 +339,8 @@ test split as a gate):
   benign changes PASS; four of four injected regressions BLOCK.
 - Re-running produces a byte-identical report.
 
-These are demonstrations of the mechanism on unreviewed drafts, not an enforced held-out gate; the
-thresholds τ and C are the design defaults and were not calibrated for an enforced split, and no
-baseline has been approved or recorded in `configs/gate.toml`.
+Those pilot runs used the design-default thresholds on unreviewed drafts; they are superseded by the
+enforced gate above.
 
 ## 9. Limitations
 
@@ -342,8 +354,8 @@ The complete list is in [`docs/LIMITATIONS.md`](../LIMITATIONS.md). The ones tha
 - The fine-tuned embedder was not trained (owner decision).
 - The NLI judge is small. θ was calibrated to 0.22 after the audit (§7.5) but agreement with the
   labels is only moderate (κ 0.41) and the labels are AI-assisted, so Tier M numbers are diagnostics.
-- The CI gate is demonstrated locally on the pre-review pilot (calibration scenarios and demo
-  patches), not enforced on a separate split.
+- The CI gate runs on only 48 items (45 retrieval-eligible, 3 T2: T2 not gated), drawn from the dev
+  and extension splits, so it catches only clear regressions (§8).
 - Coverage differs by evaluation (§7): retrieval scores 22 of 25 test items (3 unanswerable T5),
   answers cover 22 of 25 (3 without a cached Gemini response).
 - Restricted change sources are not used for answering (H2's changelog hop is not available).

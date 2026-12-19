@@ -25,7 +25,7 @@ flowchart LR
     RC --> I3["fine-tuned dense index<br/>(implemented; model not trained, owner decision)"]
     C --> DR["benchmark drafting (Gemini, permitted passages only)<br/>benchmark/drafting.py + fail-closed privacy audit"]
     DR --> PI["pilot: V1 checks, owner review, split freeze<br/>benchmark/pilot.py, split.py"]
-    PI --> S[("benchmark/splits/<br/>dev 15, test 25<br/>(no ci_gate split)")]
+    PI --> S[("benchmark/splits/<br/>dev 15, test 25, ext 33<br/>ci_gate 48 = dev + ext")]
     S --> FT["finetune-data (dev only, leakage refused)<br/>retrieval/finetune.py"]
     FT --> I3
 ```
@@ -59,18 +59,15 @@ flowchart LR
     H --> MT["Recall@k, MRR, nDCG, VCR, confuser@10<br/>paired cluster bootstrap CIs, Holm<br/>slices: T1, T2, T3, T4, hard-negative"]
     S --> AE["vrag eval answers<br/>accuracy, version correctness,<br/>abstention P/R, citation precision"]
     AE --> SU["vrag eval support (local NLI)<br/>citation support, faithfulness"]
-    GK["vrag eval gate check<br/>(enforced mode)"] -->|"no ci_gate split,<br/>no approved baseline"| ERR["ERROR, exit 2"]
-    PL[("pre-review pilot<br/>50 V0 drafts")] --> GD["vrag eval gate --provisional<br/>local demonstration only"]
-    GD --> DEMO["neutral: PASS; injected regressions: BLOCK<br/>results/gate/calibration.md, docs/gate_demo/"]
-    CI["GitHub Actions eval-gate job"] -.->|"dormant: never ran"| GK
+    CG[("ci_gate split, 48 items<br/>+ approved baseline.json")] --> GK["vrag eval gate check<br/>(enforced mode)"]
+    GK --> OUT["PASS / WARN: exit 0<br/>BLOCK: exit 1, ERROR: exit 2"]
+    CI["GitHub Actions eval-gate job<br/>every push and pull request"] --> GK
 ```
 
-Gate state (owner decision, small-pilot scope): the gate logic (`retrieval/gate.py`,
-`gate_commands.py`) is implemented and tested, but there is **no separate ci-gate split**, **no
-approved baseline** (`configs/gate.toml` has an empty `baseline_sha256`), and the **CI job is
-dormant**. The gate was demonstrated only on the pre-review pilot; its tolerances are uncalibrated
-design defaults. Since the freeze, the `--provisional` dry run would evaluate the frozen test
-split's items, so it is not re-run; the pilot commands are a historical record (`REPRODUCE.md` §6).
+Gate state (2026-12-19): the `eval-gate` CI job enforces the gate on a 48-item gate split (all 15 dev and 33 extension items, owner-reviewed, disjoint from the test split), against the
+baseline whose sha256 is recorded in `configs/gate.toml`. Tolerances follow owner decision D5
+(`gate.tolerances`); calibration: `docs/results/gate_calibration.md`. The earlier pilot
+demonstration is kept as a historical record (`REPRODUCE.md` §6).
 
 ## 4. Privacy boundary
 

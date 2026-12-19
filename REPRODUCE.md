@@ -60,12 +60,17 @@ latency is machine-dependent.
 
 ## 6. CI gate (RAG-M9)
 
-The gate is not enforced (owner decision): there is no separate ci-gate split and no approved
-baseline (`configs/gate.toml` has an empty `baseline_sha256`), and the `eval-gate` CI job is dormant.
+The gate is enforced by the `eval-gate` CI job on `benchmark/splits/ci_gate.jsonl` (48 items: dev +
+extension) against `benchmark/gate/baseline.json`, whose sha256 is recorded in `configs/gate.toml`.
+After building the corpus and indexes (§2):
 
 ```bash
-uv run vrag eval gate check        # exit 2 (ERROR), by design: no ci-gate split, no approved baseline
+uv run vrag eval gate check --method hybrid   # PASS on an unchanged tree, exit 0
+uv run vrag eval gate calibrate               # design §6.4 scenarios -> results/gate/calibration.md
 ```
+
+A new baseline is written with `uv run vrag eval gate baseline --method hybrid`; it is enforced only
+after its sha256 is approved and recorded in `configs/gate.toml` in a dedicated pull request.
 
 ### Historical record: the pilot demonstration (do not re-run)
 
@@ -85,9 +90,8 @@ vrag eval gate calibrate --provisional                      # design §6.4 scena
 git apply docs/gate_demo/<patch> && vrag eval gate check --provisional --method hybrid   # then git apply -R
 ```
 
-There is no supported way to re-run the pilot demonstration from the frozen tree; re-running the
-gate properly needs a separate ci-gate split and an approved baseline, which this project does not
-have (owner decision).
+There is no supported way to re-run the pilot demonstration from the frozen tree; the enforced gate
+above replaces it.
 
 ## 7. Application
 

@@ -171,8 +171,9 @@ def _cmd_calibrate(args: argparse.Namespace, settings: Settings) -> int:
         )
         + "\n",
         "utf-8",
+        newline="\n",
     )
-    (out / "calibration.md").write_text(gc.render(label, gran, rows), "utf-8")
+    (out / "calibration.md").write_text(gc.render(label, gran, rows), "utf-8", newline="\n")
     for r in rows:
         print(f"  {r['outcome']:<11} expected {r['expected']:<12} {r['scenario']}")
     bad = [r["scenario"] for r in rows if not r["as_expected"]]
@@ -198,7 +199,8 @@ def _cmd_baseline(args: argparse.Namespace, settings: Settings) -> int:
     }
     out = args.root / path
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(payload, indent=1, sort_keys=True) + "\n", "utf-8")
+    # LF on every OS: the approved sha256 is of these bytes, and git checks the file out as LF.
+    out.write_text(json.dumps(payload, indent=1, sort_keys=True) + "\n", "utf-8", newline="\n")
     print(f"{label}: {len(scores)} retrieval-eligible items, method {args.method}")
     if not args.provisional:
         digest = hashlib.sha256(out.read_bytes()).hexdigest()
@@ -269,7 +271,7 @@ def _cmd_check(args: argparse.Namespace, settings: Settings) -> int:
     lines += [f"- ERROR: {e}" for e in errors]
     out = args.root / RESULTS
     out.mkdir(parents=True, exist_ok=True)
-    (out / "report.md").write_text("\n".join(lines) + "\n", "utf-8")
+    (out / "report.md").write_text("\n".join(lines) + "\n", "utf-8", newline="\n")
     # Every outcome is logged with the baseline hash it was measured against (design §6.2).
     with (out / "gate_history.jsonl").open("a", encoding="utf-8", newline="\n") as fh:
         fh.write(
