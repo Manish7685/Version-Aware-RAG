@@ -1,5 +1,11 @@
 # RAG-M1 Design: Version-Aware Retrieval Benchmark and Regression Gate (revision 3)
 
+> **Reading this file.** This is the working design record, approved before implementation and kept as it
+> was written; later clarifications are dated. The IDs it uses (decisions `D1`…, question types `T1`–`T5`,
+> implementation requirements `IR-n`, project stages `RAG-M1`…`RAG-M9`) are explained in
+> [`DEVELOPMENT.md`](../../DEVELOPMENT.md). For the results read
+> [`docs/reports/RAG_technical_report.md`](../reports/RAG_technical_report.md).
+
 Status: **APPROVED: final RAG-M1 design** (design decision D14, 2026-11-20, with the final clarifications recorded in §6.2, §2.1, §3.3 and §9.3). RAG-M1 is complete. Implementation requirements carried forward are listed in §9.4.
 
 - Evidence: `RAG-M1_research_evidence.md`.

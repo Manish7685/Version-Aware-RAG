@@ -408,8 +408,8 @@ All checks that existed before the split are unchanged.
 ## 11. Reproduce
 
 ```bash
-python -m uv run vrag corpus verify                     # pinned source unchanged (S1/S2)
-python -m uv run vrag corpus inspect                    # regenerate both reports
-python -m uv run vrag corpus parse-page docs/1.2/sql/functions/map.md [--json]
-python -m uv run pytest tests/unit/corpus tests/integration
+uv run vrag corpus verify                     # pinned source unchanged (S1/S2)
+uv run vrag corpus inspect                    # regenerate both reports
+uv run vrag corpus parse-page docs/1.2/sql/functions/map.md [--json]
+uv run pytest tests/unit/corpus tests/integration
 ```

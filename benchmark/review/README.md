@@ -26,7 +26,7 @@ The Markdown sheets `pilot_review_batch_01.md` and `_02.md` show the same items 
 ## 2. Import and check
 
 ```
-python -m uv run vrag benchmark pilot import-review
+uv run vrag benchmark pilot import-review
 ```
 
 The whole sheet is validated first; if any row is invalid (unknown decision or code, `accept` with edits, an edit decision without edits, a rejection without a reason, R9 without a comment, a missing reviewer, an invalid answer type or multi-answer gold, edited evidence that is not verbatim, a changed or missing row), nothing is written and every problem is listed by item id. To refresh the sheet from the stored records: `vrag benchmark pilot export-review`.
@@ -34,11 +34,11 @@ The whole sheet is validated first; if any row is invalid (unknown decision or c
 ## 3. After the review
 
 ```
-python -m uv run vrag benchmark pilot report             # docs/benchmark/pilot_report.md from your records
-python -m uv run vrag benchmark pilot validation-sample  # rejected topics to redraft with the final v1 prompts
-python -m uv run vrag benchmark pilot split-plan         # dry run of the dev/test split and leakage checks
-python -m uv run vrag benchmark pilot freeze             # only when every item has a decision
-python -m uv run vrag benchmark pilot datasheet
+uv run vrag benchmark pilot report             # docs/benchmark/pilot_report.md from your records
+uv run vrag benchmark pilot validation-sample  # rejected topics to redraft with the final v1 prompts
+uv run vrag benchmark pilot split-plan         # dry run of the dev/test split and leakage checks
+uv run vrag benchmark pilot freeze             # only when every item has a decision
+uv run vrag benchmark pilot datasheet
 ```
 
 The report, validation sample and freeze refuse to run until every item has a valid decision.

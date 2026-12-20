@@ -152,10 +152,10 @@ print(json.dumps({"duckdb": duckdb.__version__, "python": platform.python_versio
 ```bash
 # One requirements file per version, with both wheel hashes from §2, e.g. req/duckdb-1.4.5.txt:
 # duckdb==1.4.5 --hash=sha256:aa294d028c149ca21110e366eaffcb4fc9ab11d7d203d50f7bc49a07ab34b960 --hash=sha256:6b8d992d957c89e83d697756f6c5b5aea910d6bf16e2666da4c508f891932ae2
-python -m uv python install 3.12.16
+uv python install 3.12.16
 for v in 1.1.3 1.2.2 1.3.2 1.4.5 1.5.6 2.0.1; do
-  python -m uv venv -q --python 3.12.16 "envs/duckdb-$v"
-  python -m uv pip install -q --python "envs/duckdb-$v/Scripts/python.exe" --require-hashes -r "req/duckdb-$v.txt"
+  uv venv -q --python 3.12.16 "envs/duckdb-$v"
+  uv pip install -q --python "envs/duckdb-$v/Scripts/python.exe" --require-hashes -r "req/duckdb-$v.txt"
   "envs/duckdb-$v/Scripts/python.exe" -I rag_m1_probes.py
 done > probe_results.jsonl
 sha256sum probe_results.jsonl

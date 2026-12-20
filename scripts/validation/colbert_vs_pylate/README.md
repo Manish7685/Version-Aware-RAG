@@ -5,12 +5,12 @@ Checks that `retrieval.methods.ColBERTEncoder` reproduces PyLate's encoding of
 torch/transformers stack), so it runs in a throwaway virtualenv.
 
 ```bash
-python -m uv venv --python 3.12 /tmp/pylate-ref
-python -m uv pip install --python /tmp/pylate-ref/bin/python "pylate==1.6.0"   # Scripts\python.exe on Windows
-python -m uv run python scripts/validation/colbert_vs_pylate/inputs.py . /tmp/inputs.json
-python -m uv run python scripts/validation/colbert_vs_pylate/encode_ours.py /tmp/inputs.json /tmp/ours.npz
+uv venv --python 3.12 /tmp/pylate-ref
+uv pip install --python /tmp/pylate-ref/bin/python "pylate==1.6.0"   # Scripts\python.exe on Windows
+uv run python scripts/validation/colbert_vs_pylate/inputs.py . /tmp/inputs.json
+uv run python scripts/validation/colbert_vs_pylate/encode_ours.py /tmp/inputs.json /tmp/ours.npz
 /tmp/pylate-ref/bin/python -I scripts/validation/colbert_vs_pylate/encode_pylate.py /tmp/inputs.json /tmp/ref.npz
-python -m uv run python scripts/validation/colbert_vs_pylate/compare.py /tmp/ours.npz /tmp/ref.npz
+uv run python scripts/validation/colbert_vs_pylate/compare.py /tmp/ours.npz /tmp/ref.npz
 ```
 
 Inputs: 4 synthetic queries, 2 synthetic passages and 6 permitted MIT documentation chunks

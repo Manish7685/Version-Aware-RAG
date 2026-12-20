@@ -32,15 +32,15 @@ existing item already cites (`shares_evidence_with_existing`). A numeric `target
 
 ## Review
 
-1. `python -m uv run vrag benchmark ext build` writes `ext_review_sheet.csv` (candidates only).
+1. `uv run vrag benchmark ext build` writes `ext_review_sheet.csv` (candidates only).
    Optional: `... ext screen` writes an advisory T4/T5 report to `proposed/ext_screen_report.md`.
 2. The reviewer fills the sheet exactly as for the pilot (see `README.md`: `decision`, `reason_codes`,
    `reviewer`, edit columns). Leave a row empty if you have not reviewed it.
 3. Save as **CSV UTF-8** under the same name, then:
 
 ```
-python -m uv run vrag benchmark ext import-review   # validates everything; writes nothing on any problem
-python -m uv run vrag benchmark ext freeze          # refuses until every candidate has a decision
+uv run vrag benchmark ext import-review   # validates everything; writes nothing on any problem
+uv run vrag benchmark ext freeze          # refuses until every candidate has a decision
 ```
 
 `freeze` writes `benchmark/splits/ext.jsonl` (accepted items, edits applied, V2) and

@@ -42,8 +42,8 @@ everything the sentence claims. Otherwise label **0**.
 ## Then
 
 ```
-python -m uv run vrag eval support calibrate --method hybrid   # sets θ, reports agreement
-python -m uv run vrag eval support score --method hybrid       # numbers now say "calibrated"
+uv run vrag eval support calibrate --method hybrid   # sets θ, reports agreement
+uv run vrag eval support score --method hybrid       # numbers now say "calibrated"
 ```
 
 `calibrate` refuses the sheet if any label is missing or not 0/1, if a set has fewer than 30

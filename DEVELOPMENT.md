@@ -1,44 +1,48 @@
 # Development guide
 
-Commands and architecture notes for working on this repository. The approved design is `docs/design/RAG-M1_design.md`; changes to it need approval.
+Commands and architecture notes for working on this repository. The design record is `docs/design/RAG-M1_design.md`.
+
+IDs in the docs and code comments: `RAG-M1`…`RAG-M9` are the project's stages (`S1`…`S6` their steps), `D5` or `S4-D12`
+design decisions, `IR-n` implementation requirements, `T1`–`T5` benchmark question types and `A1`… assumptions, all
+defined in the files under `docs/design/`; `P2-Rnn` are requirements from the private project plan.
 
 ## Commands
 
-If `uv` is not on PATH, use `python -m uv` as below; the commands do not need `make`.
+If `uv` is not on your PATH, run it as `python -m uv`; the commands do not need `make`.
 
 | Task | Command |
 |---|---|
-| Install | `python -m uv sync --locked` |
-| Lint and format check | `python -m uv run ruff check .` and `python -m uv run ruff format --check .` |
-| Types | `python -m uv run mypy` (strict, `src/` and `tests/`) |
-| All tests | `python -m uv run pytest` |
-| One test | `python -m uv run pytest tests/unit/test_cli.py::test_info_json` |
-| Smoke tests | `python -m uv run pytest -m smoke` |
-| Hooks | `python -m uv run pre-commit run --all-files` |
-| Probe check (A2) | `UV="python -m uv" bash scripts/probes/run_probes.sh` (Git Bash) |
-| CLI | `python -m uv run vrag info --json` |
-| Corpus fetch (network) | `python -m uv run vrag corpus fetch` and `python -m uv run vrag corpus releases fetch` (`GITHUB_TOKEN` optional) |
-| Corpus input checks | `python -m uv run vrag corpus manifest --check`, `… corpus verify`, `… corpus releases verify` |
-| Corpus build | `python -m uv run vrag corpus build` (`--check` rebuilds in memory, writes nothing) |
-| Corpus validate | `python -m uv run vrag corpus validate` (read-only; exit 0 pass, 1 fail, 2 missing output or unloadable input) |
-| Real-corpus tests | `python -m uv run pytest -m corpus` (50 tests; they skip without the fetched cache) |
-| Upstream drift check | `python -m uv run vrag corpus check-upstream` (network; exit 0 no drift, 1 drift, 2 incomplete; never in CI) |
-| Probe suite (IR-3) | `python -m uv run vrag probes run` (six venvs; exit 0 recorded, 1 invalid run, 2 incomplete; nothing written unless 0; needs a clean tree for repository evidence, `--allow-dirty` only with an `--evidence-dir` outside the repo) |
-| Evidence | `python -m uv run vrag evidence validate`; `… evidence claim add`, `… observations ingest`, `… conflict suggest \| add \| review` (exit 0 done, 1 refused, 2 input missing; nothing written unless 0) |
-| Change inventory | `python -m uv run vrag benchmark inventory validate` (exit 0 valid, 1 invalid, 2 incomplete; every corpus boundary needs a pilot candidate) |
-| Pilot (protocol v1) | `python -m uv run vrag benchmark pilot check` (V1 checks; probe consistency stays pending until canonical observations exist), `… pilot select` (the 50-item pilot, review batches of 25 and the review-record template in `benchmark/review/`; recorded decisions are never overwritten), `… pilot report` (pilot report from complete manual review records only; exit 2 while incomplete); `… pilot export-review` / `import-review` (CSV review sheet `benchmark/review/pilot_review_sheet.csv`; import validates every row and writes nothing on any problem; instructions in `benchmark/review/README.md`), `… pilot validation-sample`, `… pilot split-plan` (dry run: change-grouped, type-stratified split and leakage checks), `… pilot freeze` (refuses until every item has a decision), `… pilot datasheet` |
-| Probe preflight | `python -m uv run vrag probes preflight` (metadata only; runs nothing; exit 0 ready, 1 not ready: Git state, evidence destination, six pinned venvs and offline hash-verified installs) |
-| Drafting (S3) | `python -m uv run vrag benchmark draft plan` (offline plan and privacy audit; sends nothing), `… draft run` (network; needs `[model] id` in `configs/drafting.toml` and `VRAG_GEMINI_API_KEY`; exit 2 means resume later), `… draft build` (offline rebuild of the drafts from the cache) |
-| Retrieval indexes (M5) | `python -m uv run vrag index build --methods bm25,dense` (writes git-ignored `data/build/index/`; dense downloads `BAAI/bge-small-en-v1.5` once) |
-| Retrieval eval (M5/M6) | `python -m uv run vrag eval retrieval --methods bm25,dense,finetuned,hybrid,rerank,late` (writes `results/retrieval/summary.json`, `report.md` and raw `runs.jsonl`; slices, Holm-corrected significance; `--split auto` uses the frozen test split once it exists, otherwise the pilot, labelled PROVISIONAL; `finetuned` needs `data/build/models/embedder-ft/` and `vrag index build --methods finetuned`) |
-| Answer eval (M7) | `python -m uv run vrag eval answers --method hybrid` (Gemini through the quota ledger and fail-closed audit; `--offline` uses cached responses only; results in `results/answers/`) |
-| CI gate (M9) | `python -m uv run vrag eval gate baseline\|check` (exit 0 PASS/WARN, 1 BLOCK, 2 ERROR; ERROR until `benchmark/splits/ci_gate.jsonl` exists and the baseline sha256 is approved in `configs/gate.toml`; a config change is gated, an item or corpus change is ERROR; `--provisional` is a labelled dry run on the V0 pilot). CI job `eval-gate` stays dormant until split, baseline and approved hash exist |
-| Citation support / faithfulness (M7, Tier M) | `python -m uv run vrag eval support score\|export-pairs\|calibrate\|dev-labels --method hybrid` (export: 200 stratified pairs, guide `docs/benchmark/nli_labelling_guide.md`; dev-labels are synthetic and refused by calibrate) (local NLI `cross-encoder/nli-deberta-v3-xsmall`; θ uncalibrated until the author labels `results/answers/nli_pairs_to_label.csv`) |
-| Error analysis (M8) | `python -m uv run vrag eval errors` (from `results/retrieval/runs.jsonl` and the answer summary; automatic categories, author confirmation pending) |
-| Fine-tune (M6) | `python -m uv run vrag index finetune-data` (dev split only, refuses leakage; writes pairs + `train_pairs.manifest.json`; exit 2 until the split is frozen); Colab: `scripts/colab/finetune_embedder.ipynb`; back home: `vrag index check-model` (provenance + load), then `vrag index build --methods finetuned` |
-| Gate calibration (M9) | `python -m uv run vrag eval gate calibrate [--provisional]` (design §6.4 neutral/benign/injected scenarios + granularity; `results/gate/calibration.md`); demo PR patches in `docs/gate_demo/` |
+| Install | `uv sync --locked` |
+| Lint and format check | `uv run ruff check .` and `uv run ruff format --check .` |
+| Types | `uv run mypy` (strict, `src/` and `tests/`) |
+| All tests | `uv run pytest` |
+| One test | `uv run pytest tests/unit/test_cli.py::test_info_json` |
+| Smoke tests | `uv run pytest -m smoke` |
+| Hooks | `uv run pre-commit run --all-files` |
+| Probe check (A2) | `bash scripts/probes/run_probes.sh` (Git Bash on Windows; set `UV="python -m uv"` if `uv` is not on PATH) |
+| CLI | `uv run vrag info --json` |
+| Corpus fetch (network) | `uv run vrag corpus fetch` and `uv run vrag corpus releases fetch` (`GITHUB_TOKEN` optional) |
+| Corpus input checks | `uv run vrag corpus manifest --check`, `… corpus verify`, `… corpus releases verify` |
+| Corpus build | `uv run vrag corpus build` (`--check` rebuilds in memory, writes nothing) |
+| Corpus validate | `uv run vrag corpus validate` (read-only; exit 0 pass, 1 fail, 2 missing output or unloadable input) |
+| Real-corpus tests | `uv run pytest -m corpus` (50 tests; they skip without the fetched cache) |
+| Upstream drift check | `uv run vrag corpus check-upstream` (network; exit 0 no drift, 1 drift, 2 incomplete; never in CI) |
+| Probe suite (IR-3) | `uv run vrag probes run` (six venvs; exit 0 recorded, 1 invalid run, 2 incomplete; nothing written unless 0; needs a clean tree for repository evidence, `--allow-dirty` only with an `--evidence-dir` outside the repo) |
+| Evidence | `uv run vrag evidence validate`; `… evidence claim add`, `… observations ingest`, `… conflict suggest \| add \| review` (exit 0 done, 1 refused, 2 input missing; nothing written unless 0) |
+| Change inventory | `uv run vrag benchmark inventory validate` (exit 0 valid, 1 invalid, 2 incomplete; every corpus boundary needs a pilot candidate) |
+| Pilot (protocol v1) | `uv run vrag benchmark pilot check` (V1 checks; probe consistency stays pending until canonical observations exist), `… pilot select` (the 50-item pilot, review batches of 25 and the review-record template in `benchmark/review/`; recorded decisions are never overwritten), `… pilot report` (pilot report from complete manual review records only; exit 2 while incomplete); `… pilot export-review` / `import-review` (CSV review sheet `benchmark/review/pilot_review_sheet.csv`; import validates every row and writes nothing on any problem; instructions in `benchmark/review/README.md`), `… pilot validation-sample`, `… pilot split-plan` (dry run: change-grouped, type-stratified split and leakage checks), `… pilot freeze` (refuses until every item has a decision), `… pilot datasheet` |
+| Probe preflight | `uv run vrag probes preflight` (metadata only; runs nothing; exit 0 ready, 1 not ready: Git state, evidence destination, six pinned venvs and offline hash-verified installs) |
+| Drafting (S3) | `uv run vrag benchmark draft plan` (offline plan and privacy audit; sends nothing), `… draft run` (network; needs `[model] id` in `configs/drafting.toml` and `VRAG_GEMINI_API_KEY`; exit 2 means resume later), `… draft build` (offline rebuild of the drafts from the cache) |
+| Retrieval indexes (M5) | `uv run vrag index build --methods bm25,dense` (writes git-ignored `data/build/index/`; dense downloads `BAAI/bge-small-en-v1.5` once) |
+| Retrieval eval (M5/M6) | `uv run vrag eval retrieval --methods bm25,dense,finetuned,hybrid,rerank,late` (writes `results/retrieval/summary.json`, `report.md` and raw `runs.jsonl`; slices, Holm-corrected significance; `--split auto` uses the frozen test split once it exists, otherwise the pilot, labelled PROVISIONAL; `finetuned` needs `data/build/models/embedder-ft/` and `vrag index build --methods finetuned`) |
+| Answer eval (M7) | `uv run vrag eval answers --method hybrid` (Gemini through the quota ledger and fail-closed audit; `--offline` uses cached responses only; results in `results/answers/`) |
+| CI gate (M9) | `uv run vrag eval gate baseline\|check` (exit 0 PASS/WARN, 1 BLOCK, 2 ERROR; ERROR until `benchmark/splits/ci_gate.jsonl` exists and the baseline sha256 is approved in `configs/gate.toml`; a config change is gated, an item or corpus change is ERROR; `--provisional` is a labelled dry run on the V0 pilot). CI job `eval-gate` stays dormant until split, baseline and approved hash exist |
+| Citation support / faithfulness (M7, Tier M) | `uv run vrag eval support score\|export-pairs\|calibrate\|dev-labels --method hybrid` (export: 200 stratified pairs, guide `docs/benchmark/nli_labelling_guide.md`; dev-labels are synthetic and refused by calibrate) (local NLI `cross-encoder/nli-deberta-v3-xsmall`; θ uncalibrated until the author labels `results/answers/nli_pairs_to_label.csv`) |
+| Error analysis (M8) | `uv run vrag eval errors` (from `results/retrieval/runs.jsonl` and the answer summary; automatic categories, author confirmation pending) |
+| Fine-tune (M6) | `uv run vrag index finetune-data` (dev split only, refuses leakage; writes pairs + `train_pairs.manifest.json`; exit 2 until the split is frozen); Colab: `scripts/colab/finetune_embedder.ipynb`; back home: `vrag index check-model` (provenance + load), then `vrag index build --methods finetuned` |
+| Gate calibration (M9) | `uv run vrag eval gate calibrate [--provisional]` (design §6.4 neutral/benign/injected scenarios + granularity; `results/gate/calibration.md`); demo PR patches in `docs/gate_demo/` |
 | Review proposals | pilot review proposals `benchmark/review/proposed/` (never import them as decisions: reviewer is empty on purpose) |
-| Backend + UI (M11) | `python -m uv run vrag serve` (http://127.0.0.1:8000; serves `frontend/dist` when built) |
+| Backend + UI (M11) | `uv run vrag serve` (http://127.0.0.1:8000; serves `frontend/dist` when built) |
 | Frontend dev | `cd frontend && npm install && npm run dev` (http://localhost:5173, proxies `/api` to port 8000); `npm run build` type-checks and builds |
 | Docker | `docker compose up --build` (`compose.yaml`: mounts `data/`, `benchmark/drafts/`, the HF cache; 127.0.0.1:8000), or `docker build -t version-aware-rag .` and the run command in the `Dockerfile` header |
 | Reproduce | `REPRODUCE.md` (every step from a fresh clone) |
