@@ -273,7 +273,7 @@ Neutralised template variables (expression -> marker `[site:...]`):
 | site.latest_duckdb_go_tag | 1 |
 | site.latest_duckdb_hash | 1 |
 
-`{% if %}…{% else %}` blocks (35); both branches kept and labelled (design decision S3-D1, option B). Raw source of each branch and the hard-coded versions found in the fallback:
+`{% if %}…{% else %}` blocks (35); both branches kept and labelled (owner decision S3-D1, option B). Raw source of each branch and the hard-coded versions found in the fallback:
 
 | page | line | condition | if-branch | else-branch | versions |
 |---|---|---|

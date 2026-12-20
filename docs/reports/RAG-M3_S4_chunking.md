@@ -48,7 +48,7 @@ Pages: 2022. Unit kinds: {'api_entry': 10817, 'prose': 15605, 'prose_merged': 52
 
 ## 4. Oversized chunks (171)
 
-Kept whole and flagged (author Q3 and S4-D3); never truncated. By reason: {'api_entry_block': 4, 'code_block': 164, 'list_item': 3}.
+Kept whole and flagged (owner Q3 and S4-D3); never truncated. By reason: {'api_entry_block': 4, 'code_block': 164, 'list_item': 3}.
 
 | version | source | lines | tokens | reason | section path |
 |---|---|---|---|---|---|
