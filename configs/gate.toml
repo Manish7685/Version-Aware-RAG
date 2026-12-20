@@ -1,0 +1,9 @@
+# CI regression gate configuration (RAG-M9, design §6).
+#
+# baseline_sha256 is the sha256 of the approved benchmark/gate/baseline.json. It changes only in a
+# dedicated, reviewed baseline-update PR (design §6.2 "Baseline protection"). An empty value means no baseline has been approved
+# yet; the enforced gate then reports ERROR. CI never writes this file or the baseline.
+
+[gate]
+method = "hybrid"
+baseline_sha256 = "0fad9ee939ac46fb9bbfceaa5116c379363d8000a10bd22a5db7c24a63fd6862"

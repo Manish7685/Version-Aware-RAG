@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" font-family="system-ui, sans-serif" role="img" aria-label="Version filter vs no filter for each retrieval method">
+<rect width="960" height="400" fill="white"/>
+<text x="20" y="28" font-size="17" font-weight="600" fill="#111827">Version filter vs no filter, per retrieval method</text>
+<text x="20" y="48" font-size="12" fill="#4b5563">frozen ext split (extension, hand-reviewed, V2); bars are means with per-condition 95% CIs. The paired change (filtered minus unfiltered) is tested separately and is tighter.</text>
+<text x="28.0" y="82" font-size="13" font-weight="600" fill="#111827">MRR@10 (higher is better)</text>
+<line x1="28.0" x2="316.0" y1="340.0" y2="340.0" stroke="#e5e7eb"/><text x="24.0" y="344.0" font-size="10" text-anchor="end" fill="#6b7280">0.00</text>
+<line x1="28.0" x2="316.0" y1="280.0" y2="280.0" stroke="#e5e7eb"/><text x="24.0" y="284.0" font-size="10" text-anchor="end" fill="#6b7280">0.25</text>
+<line x1="28.0" x2="316.0" y1="220.0" y2="220.0" stroke="#e5e7eb"/><text x="24.0" y="224.0" font-size="10" text-anchor="end" fill="#6b7280">0.50</text>
+<line x1="28.0" x2="316.0" y1="160.0" y2="160.0" stroke="#e5e7eb"/><text x="24.0" y="164.0" font-size="10" text-anchor="end" fill="#6b7280">0.75</text>
+<line x1="28.0" x2="316.0" y1="100.0" y2="100.0" stroke="#e5e7eb"/><text x="24.0" y="104.0" font-size="10" text-anchor="end" fill="#6b7280">1.00</text>
+<rect x="34.9" y="235.3" width="20.7" height="104.7" fill="#b45309"/>
+<line x1="45.3" x2="45.3" y1="264.0" y2="205.3" stroke="#111827" stroke-width="1.2"/>
+<rect x="58.0" y="142.3" width="20.7" height="197.7" fill="#1d4ed8"/>
+<line x1="68.3" x2="68.3" y1="171.5" y2="117.9" stroke="#111827" stroke-width="1.2"/>
+<text x="56.8" y="356" font-size="11" text-anchor="middle" fill="#374151">bm25</text>
+<rect x="92.5" y="268.6" width="20.7" height="71.4" fill="#b45309"/>
+<line x1="102.9" x2="102.9" y1="293.0" y2="241.3" stroke="#111827" stroke-width="1.2"/>
+<rect x="115.6" y="168.8" width="20.7" height="171.2" fill="#1d4ed8"/>
+<line x1="125.9" x2="125.9" y1="202.5" y2="137.5" stroke="#111827" stroke-width="1.2"/>
+<text x="114.4" y="356" font-size="11" text-anchor="middle" fill="#374151">dense</text>
+<rect x="150.1" y="255.2" width="20.7" height="84.8" fill="#b45309"/>
+<line x1="160.5" x2="160.5" y1="279.1" y2="228.4" stroke="#111827" stroke-width="1.2"/>
+<rect x="173.2" y="142.2" width="20.7" height="197.8" fill="#1d4ed8"/>
+<line x1="183.5" x2="183.5" y1="169.9" y2="117.5" stroke="#111827" stroke-width="1.2"/>
+<text x="172.0" y="356" font-size="11" text-anchor="middle" fill="#374151">hybrid</text>
+<rect x="207.7" y="226.1" width="20.7" height="113.9" fill="#b45309"/>
+<line x1="218.1" x2="218.1" y1="256.9" y2="194.1" stroke="#111827" stroke-width="1.2"/>
+<rect x="230.8" y="138.4" width="20.7" height="201.6" fill="#1d4ed8"/>
+<line x1="241.1" x2="241.1" y1="163.9" y2="116.2" stroke="#111827" stroke-width="1.2"/>
+<text x="229.6" y="356" font-size="11" text-anchor="middle" fill="#374151">late</text>
+<rect x="265.3" y="235.6" width="20.7" height="104.4" fill="#b45309"/>
+<line x1="275.7" x2="275.7" y1="262.9" y2="207.0" stroke="#111827" stroke-width="1.2"/>
+<rect x="288.4" y="134.6" width="20.7" height="205.4" fill="#1d4ed8"/>
+<line x1="298.7" x2="298.7" y1="159.6" y2="113.1" stroke="#111827" stroke-width="1.2"/>
+<text x="287.2" y="356" font-size="11" text-anchor="middle" fill="#374151">rerank</text>
+<text x="344.0" y="82" font-size="13" font-weight="600" fill="#111827">Recall@10 (higher is better)</text>
+<line x1="344.0" x2="632.0" y1="340.0" y2="340.0" stroke="#e5e7eb"/><text x="340.0" y="344.0" font-size="10" text-anchor="end" fill="#6b7280">0.00</text>
+<line x1="344.0" x2="632.0" y1="280.0" y2="280.0" stroke="#e5e7eb"/><text x="340.0" y="284.0" font-size="10" text-anchor="end" fill="#6b7280">0.25</text>
+<line x1="344.0" x2="632.0" y1="220.0" y2="220.0" stroke="#e5e7eb"/><text x="340.0" y="224.0" font-size="10" text-anchor="end" fill="#6b7280">0.50</text>
+<line x1="344.0" x2="632.0" y1="160.0" y2="160.0" stroke="#e5e7eb"/><text x="340.0" y="164.0" font-size="10" text-anchor="end" fill="#6b7280">0.75</text>
+<line x1="344.0" x2="632.0" y1="100.0" y2="100.0" stroke="#e5e7eb"/><text x="340.0" y="104.0" font-size="10" text-anchor="end" fill="#6b7280">1.00</text>
+<rect x="350.9" y="150.0" width="20.7" height="190.0" fill="#b45309"/>
+<line x1="361.3" x2="361.3" y1="181.2" y2="122.5" stroke="#111827" stroke-width="1.2"/>
+<rect x="374.0" y="126.2" width="20.7" height="213.8" fill="#1d4ed8"/>
+<line x1="384.3" x2="384.3" y1="152.5" y2="107.5" stroke="#111827" stroke-width="1.2"/>
+<text x="372.8" y="356" font-size="11" text-anchor="middle" fill="#374151">bm25</text>
+<rect x="408.5" y="181.2" width="20.7" height="158.8" fill="#b45309"/>
+<line x1="418.9" x2="418.9" y1="218.8" y2="145.0" stroke="#111827" stroke-width="1.2"/>
+<rect x="431.6" y="148.8" width="20.7" height="191.2" fill="#1d4ed8"/>
+<line x1="441.9" x2="441.9" y1="182.5" y2="118.8" stroke="#111827" stroke-width="1.2"/>
+<text x="430.4" y="356" font-size="11" text-anchor="middle" fill="#374151">dense</text>
+<rect x="466.1" y="158.8" width="20.7" height="181.2" fill="#b45309"/>
+<line x1="476.5" x2="476.5" y1="190.0" y2="130.0" stroke="#111827" stroke-width="1.2"/>
+<rect x="489.2" y="111.2" width="20.7" height="228.8" fill="#1d4ed8"/>
+<line x1="499.5" x2="499.5" y1="130.0" y2="100.0" stroke="#111827" stroke-width="1.2"/>
+<text x="488.0" y="356" font-size="11" text-anchor="middle" fill="#374151">hybrid</text>
+<rect x="523.7" y="143.8" width="20.7" height="196.2" fill="#b45309"/>
+<line x1="534.1" x2="534.1" y1="172.5" y2="118.8" stroke="#111827" stroke-width="1.2"/>
+<rect x="546.8" y="112.5" width="20.7" height="227.5" fill="#1d4ed8"/>
+<line x1="557.1" x2="557.1" y1="127.5" y2="100.0" stroke="#111827" stroke-width="1.2"/>
+<text x="545.6" y="356" font-size="11" text-anchor="middle" fill="#374151">late</text>
+<rect x="581.3" y="150.0" width="20.7" height="190.0" fill="#b45309"/>
+<line x1="591.7" x2="591.7" y1="180.0" y2="125.0" stroke="#111827" stroke-width="1.2"/>
+<rect x="604.4" y="107.5" width="20.7" height="232.5" fill="#1d4ed8"/>
+<line x1="614.7" x2="614.7" y1="118.8" y2="100.0" stroke="#111827" stroke-width="1.2"/>
+<text x="603.2" y="356" font-size="11" text-anchor="middle" fill="#374151">rerank</text>
+<text x="660.0" y="82" font-size="13" font-weight="600" fill="#111827">VCR@10 (lower is better)</text>
+<line x1="660.0" x2="948.0" y1="340.0" y2="340.0" stroke="#e5e7eb"/><text x="656.0" y="344.0" font-size="10" text-anchor="end" fill="#6b7280">0.00</text>
+<line x1="660.0" x2="948.0" y1="280.0" y2="280.0" stroke="#e5e7eb"/><text x="656.0" y="284.0" font-size="10" text-anchor="end" fill="#6b7280">0.25</text>
+<line x1="660.0" x2="948.0" y1="220.0" y2="220.0" stroke="#e5e7eb"/><text x="656.0" y="224.0" font-size="10" text-anchor="end" fill="#6b7280">0.50</text>
+<line x1="660.0" x2="948.0" y1="160.0" y2="160.0" stroke="#e5e7eb"/><text x="656.0" y="164.0" font-size="10" text-anchor="end" fill="#6b7280">0.75</text>
+<line x1="660.0" x2="948.0" y1="100.0" y2="100.0" stroke="#e5e7eb"/><text x="656.0" y="104.0" font-size="10" text-anchor="end" fill="#6b7280">1.00</text>
+<rect x="666.9" y="153.2" width="20.7" height="186.8" fill="#b45309"/>
+<line x1="677.3" x2="677.3" y1="165.2" y2="145.0" stroke="#111827" stroke-width="1.2"/>
+<rect x="690.0" y="340.0" width="20.7" height="0.0" fill="#1d4ed8"/>
+<text x="688.8" y="356" font-size="11" text-anchor="middle" fill="#374151">bm25</text>
+<rect x="724.5" y="149.5" width="20.7" height="190.5" fill="#b45309"/>
+<line x1="734.9" x2="734.9" y1="156.2" y2="143.5" stroke="#111827" stroke-width="1.2"/>
+<rect x="747.6" y="340.0" width="20.7" height="0.0" fill="#1d4ed8"/>
+<text x="746.4" y="356" font-size="11" text-anchor="middle" fill="#374151">dense</text>
+<rect x="782.1" y="149.5" width="20.7" height="190.5" fill="#b45309"/>
+<line x1="792.5" x2="792.5" y1="156.2" y2="143.5" stroke="#111827" stroke-width="1.2"/>
+<rect x="805.2" y="340.0" width="20.7" height="0.0" fill="#1d4ed8"/>
+<text x="804.0" y="356" font-size="11" text-anchor="middle" fill="#374151">hybrid</text>
+<rect x="839.7" y="154.0" width="20.7" height="186.0" fill="#b45309"/>
+<line x1="850.1" x2="850.1" y1="163.0" y2="146.5" stroke="#111827" stroke-width="1.2"/>
+<rect x="862.8" y="340.0" width="20.7" height="0.0" fill="#1d4ed8"/>
+<text x="861.6" y="356" font-size="11" text-anchor="middle" fill="#374151">late</text>
+<rect x="897.3" y="153.2" width="20.7" height="186.8" fill="#b45309"/>
+<line x1="907.7" x2="907.7" y1="161.5" y2="146.5" stroke="#111827" stroke-width="1.2"/>
+<rect x="920.4" y="340.0" width="20.7" height="0.0" fill="#1d4ed8"/>
+<text x="919.2" y="356" font-size="11" text-anchor="middle" fill="#374151">rerank</text>
+<rect x="28" y="372" width="12" height="12" fill="#b45309"/><text x="46" y="383" font-size="12" fill="#374151">no version filter</text><rect x="178" y="372" width="12" height="12" fill="#1d4ed8"/><text x="196" y="383" font-size="12" fill="#374151">version filter</text><text x="932" y="383" font-size="11" text-anchor="end" fill="#6b7280">filtered VCR is 0 by construction</text>
+</svg>

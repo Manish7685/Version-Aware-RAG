@@ -1,0 +1,93 @@
+{
+ "answers_citing_wrong_version": {
+  "of": 12,
+  "unfiltered": 0
+ },
+ "filtered": {
+  "abstention_precision": 0.42857142857142855,
+  "answer_accuracy_resolved": 0.8181818181818182,
+  "citation_precision": 0.9166666666666666,
+  "evidence_recall": 0.625,
+  "over_abstention_rate": 0.18181818181818182,
+  "t2_version_accuracy": 0.6,
+  "t2_wrong_version_rate": 0.0
+ },
+ "flips": [
+  {
+   "filtered": "correct",
+   "item": "dq-3213034c012e",
+   "type": "T3",
+   "unfiltered": "abstained"
+  },
+  {
+   "filtered": "correct",
+   "item": "dq-6dad8743fc00",
+   "type": "T4",
+   "unfiltered": "abstained"
+  },
+  {
+   "filtered": "correct",
+   "item": "dq-6f13771ba044-1.5",
+   "type": "T2",
+   "unfiltered": "abstained"
+  },
+  {
+   "filtered": "correct",
+   "item": "dq-6f13771ba044-2.0",
+   "type": "T2",
+   "unfiltered": "abstained"
+  },
+  {
+   "filtered": "correct",
+   "item": "dq-bfafa501a58b",
+   "type": "T1",
+   "unfiltered": "abstained"
+  },
+  {
+   "filtered": "correct",
+   "item": "dq-e83a93a1fbdb",
+   "type": "T1",
+   "unfiltered": "abstained"
+  }
+ ],
+ "method": "hybrid",
+ "n_answerable_resolved": 22,
+ "paired": {
+  "both": 12,
+  "neither": 4,
+  "only_filtered": 6,
+  "only_unfiltered": 0
+ },
+ "sign_test_p": 0.03125,
+ "t2_outcomes": {
+  "filtered": {
+   "abstained": 2,
+   "correct": 3,
+   "other_error": 0,
+   "unresolved": 0,
+   "wrong_version": 0
+  },
+  "unfiltered": {
+   "abstained": 4,
+   "correct": 1,
+   "other_error": 0,
+   "unresolved": 0,
+   "wrong_version": 0
+  }
+ },
+ "t5_abstained": {
+  "filtered": 3,
+  "n": 3,
+  "unfiltered": 3
+ },
+ "unfiltered": {
+  "abstention_precision": 0.23076923076923078,
+  "answer_accuracy_resolved": 0.5454545454545454,
+  "citation_precision": 0.8888888888888888,
+  "cited_incompatible_rate": 0.0,
+  "evidence_recall": 0.375,
+  "over_abstention_rate": 0.45454545454545453,
+  "t2_version_accuracy": 0.2,
+  "t2_wrong_version_rate": 0.0
+ }
+}
