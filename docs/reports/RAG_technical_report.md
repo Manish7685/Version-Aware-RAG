@@ -1,7 +1,7 @@
 # Version-Aware Retrieval for Software Documentation: a Benchmark, a Method Comparison and an Evaluation Gate
 
-> **Final report at the small-pilot scope (owner decision).** Every number in §7 comes from the
-> frozen test split of 25 owner-reviewed (V2) items, so confidence intervals are wide. Numbers are
+> **Final report at the small-pilot scope (design decision).** Every number in §7 comes from the
+> frozen test split of 25 hand-reviewed (V2) items, so confidence intervals are wide. Numbers are
 > copied from the result files named next to them; nothing is estimated. Scope decisions and
 > limitations: [`docs/LIMITATIONS.md`](../LIMITATIONS.md).
 
@@ -19,7 +19,7 @@ paired cluster bootstrap confidence intervals, and add a citation-grounded answe
 abstains when evidence is missing. Finally we implement a deterministic evaluation gate for pull
 requests and enforce it in CI on a 48-item gate split disjoint from the test split: it passes a
 neutral and four benign changes and blocks all four injected regressions (§8). On the frozen,
-owner-reviewed test split (25 items, a small pilot), the version filter is the dominant effect (it
+hand-reviewed test split (25 items, a small pilot), the version filter is the dominant effect (it
 removes version confusion entirely and raises MRR@10 by 0.21-0.25 for every method), while no learned
 method differs significantly from filtered BM25. A second 33-item extension split and a pooled analysis (§7.5)
 replicate the filter effect.
@@ -67,7 +67,7 @@ Chunks are compatible with a target version by the rule in design §2 (`corpus/c
   restricted sequence and any key-like string; prompts are versioned by sha256.
 - **Automatic checks (V1):** schema, verbatim span re-reading, version compatibility, near-duplicates,
   inventory consistency.
-- **Human verification:** the owner reviewed all 52 records (50 selected + 2 released from hold) with
+- **Human verification:** the author reviewed all 52 records (50 selected + 2 released from hold) with
   AI assistance: accept, edit or reject with reason codes R1-R9 and accepted aliases. 40 were
   retained (V2) and 12 rejected (T4 kept 4 of 7, T5 5 of 12).
 - **Hard negatives:** version confusers (same page and section in an incompatible version) are tagged
@@ -77,7 +77,7 @@ Chunks are compatible with a target version by the rule in design §2 (`corpus/c
   with leakage checks; frozen after the review (`pilot freeze`): dev 15 items (5 changes), test 25
   items (12 changes), zero leakage, test-set sha256 recorded in `benchmark/splits/test_manifest.json`.
 - **Pilot composition (protocol v1):** T1 13, T2 6 (two three-version sets), T3 12, T4 7, T5 12, plus
-  two T2 drafts released from hold by owner decision D2. Test split by type: T1 7, T2 5, T3 7, T4 3,
+  two T2 drafts released from hold by design decision D2. Test split by type: T1 7, T2 5, T3 7, T4 3,
   T5 3.
 
 ## 5. Methods
@@ -113,7 +113,7 @@ dropped and the prompt re-audited (`context_filtered`); if nothing passes, the p
   wrong-version rate; abstention precision, recall and F1; citation precision and evidence recall.
 - **Metrics (Tier M):** citation support and faithfulness with a local NLI cross-encoder
   (`cross-encoder/nli-deberta-v3-xsmall`), the share of explanation sentences entailed by a cited (or
-  any retrieved) chunk at P(entailment) ≥ θ. θ = 0.5 is **uncalibrated** (owner decision: no labelled
+  any retrieved) chunk at P(entailment) ≥ θ. θ = 0.5 is **uncalibrated** (design decision: no labelled
   calibration set).
 - **Statistics:** paired cluster bootstrap (10,000 resamples, seed 20261123; a T2 set is one
   cluster), percentile 95% CIs for every metric and for differences against BM25, two-sided bootstrap
@@ -125,8 +125,6 @@ dropped and the prompt re-audited (`context_filtered`); if nothing passes, the p
 Source files: `results/retrieval/summary.json` (and raw `runs.jsonl`), `results/answers/summary_hybrid.json`,
 `results/answers/support_hybrid.json`, `results/errors/error_analysis.json`, all produced on
 2026-11-24 from the frozen test split (`benchmark/splits/test.jsonl`, test-set sha256 `3a3dcb32…9b7fe3`).
-The earlier provisional results on the unreviewed pilot are in
-`docs/reports/RAG-M5-M8_provisional_results.md` and are superseded.
 
 **Coverage.** The three evaluations use different subsets of the 25 test items, for different reasons:
 
@@ -202,7 +200,7 @@ confuser@10, VCR@10 and MRR@10:
 | Hybrid + ColBERT MaxSim | 0.150 [0.085, 0.229] | 0.720 [0.620, 0.796] | 0.272 [0.145, 0.418] |
 
 Hard-negative tags: 20 of 22 items have version confusers (258 chunks in total); lexical-confuser
-candidates 333 (unconfirmed by the owner).
+candidates 333 (unconfirmed by the author).
 
 **Findings.** (1) H1 holds on the test split: without the filter about 70-75% of every method's top
 10 come from incompatible versions, and 13-19% are version-confuser chunks of the very page and
@@ -240,17 +238,17 @@ items, and no new requests were made.
 ### 7.3 Error analysis
 
 The automatic classification (design §5.4 categories) flagged 110 cases over 18 distinct items
-across all methods and both filter modes; the owner reviewed every row and the accounting is 103
+across all methods and both filter modes; the author reviewed every row and the accounting is 103
 retrieval failures, 4 correct abstentions (not failures) and 3 excluded cases
-([`M8_owner_error_review.md`](M8_owner_error_review.md), row-level record in
-[`M8_owner_error_review.csv`](M8_owner_error_review.csv)).
+([`error_review.md`](error_review.md), row-level record in
+[`error_review.csv`](error_review.csv)).
 
 - **Retrieval failures (103), automatic categories accepted:** lexical_miss 42, wrong_section 23,
   wrong_version 20 (all in unfiltered runs; in 12 of them some evidence was still retrieved, and
   chunk splitting may be a secondary factor), chunk_split 12, missing_hop 6. 32 are near misses
   (the missing evidence at ranks 11-20). Unfiltered runs account for 62, version-filtered runs for
   41, none of them wrong_version.
-- **Answer outcomes (7), relabelled by the owner from the automatic over_abstention:** 3
+- **Answer outcomes (7), relabelled by the author from the automatic over_abstention:** 3
   retrieval_miss (T2-07@1.4, T2-07@1.5, T4-13: no evidence retrieved, so abstaining was correct), 1
   privacy_filter_abstention (T1-20: a passage dropped by the privacy audit, safe abstention; retrieval
   also missed), 3 excluded (T2-H01@1.5, T2-H01@2.0, T3-06: no model generation in the offline run).
@@ -264,7 +262,7 @@ runs: T1-20, T2-07@1.5 and T4-13.
 ### 7.4 Ablations
 
 The filter on/off comparison for every method is the main ablation (§7.1). The fine-tuned embedder
-was not trained and a full late-interaction index was not built (owner decisions; §9).
+was not trained and a full late-interaction index was not built (design decisions; §9).
 
 ### 7.5 Additions after the audit (2026-12)
 
@@ -305,14 +303,14 @@ generated tables are under `docs/results/`; each is one command (see `REPRODUCE.
 ## 8. Evaluation-as-CI gate
 
 `vrag eval gate check` compares per-question Recall@10, nDCG@10, Recall@10 on T2 and VCR@10 of the
-production pipeline against an owner-approved baseline: exact fractions, 10,000 seeded PCG64 cluster
+production pipeline against an approved baseline: exact fractions, 10,000 seeded PCG64 cluster
 resamples, a one-sided lower bound at the 0.625th percentile, practical tolerances τ and hard caps C,
 a fixed outcome table (PASS, PASS + note, WARN, BLOCK, ERROR) and worst-of combination. An item or
 corpus change makes the baseline stale (ERROR); a configuration change is what a pull request
-changes and is gated. The baseline must match the sha256 the owner records in `configs/gate.toml`.
+changes and is gated. The baseline must match the sha256 the author records in `configs/gate.toml`.
 
 **Enforced in CI (2026-12-19).** The gate split is every item of the frozen dev and extension splits
-(48 owner-reviewed items, 45 retrieval-eligible, 3 of them T2; disjoint from the test split by item
+(48 hand-reviewed items, 45 retrieval-eligible, 3 of them T2; disjoint from the test split by item
 and draft id, though one extension item shares change `chg-2.0-10` with a test item). Tolerances follow
 the approved D5 rule: nDCG@10 and VCR@10 keep τ 0.02 and C 0.05; Recall@10 uses 3/n and 7/n (0.067,
 0.156) so one item cannot block; T2 Recall@10 is reported but not gated below 20 T2 items. The
@@ -346,12 +344,12 @@ enforced gate above.
 
 The complete list is in [`docs/LIMITATIONS.md`](../LIMITATIONS.md). The ones that bound these results:
 
-- The benchmark is a small pilot (owner decision): 40 retained items, 25 in the test split, so
+- The benchmark is a small pilot (design decision): 40 retained items, 25 in the test split, so
   intervals are wide and only large differences are detectable; T4 and T5 are under-represented.
-- Labels come from an AI-assisted owner review of Gemini drafts, not an independent annotation.
+- Labels come from an AI-assisted manual review of Gemini drafts, not an independent annotation.
 - The matcher is deliberately strict; correct answers in another surface form count as wrong.
 - Late interaction is evaluated as a reranker, not as a full token-level index.
-- The fine-tuned embedder was not trained (owner decision).
+- The fine-tuned embedder was not trained (design decision).
 - The NLI judge is small. θ was calibrated to 0.22 after the audit (§7.5) but agreement with the
   labels is only moderate (κ 0.41) and the labels are AI-assisted, so Tier M numbers are diagnostics.
 - The CI gate runs on only 48 items (45 retrieval-eligible, 3 T2: T2 not gated), drawn from the dev
@@ -362,7 +360,7 @@ The complete list is in [`docs/LIMITATIONS.md`](../LIMITATIONS.md). The ones tha
 
 ## 10. Conclusion
 
-On the frozen, owner-reviewed test split the strongest lever is not the retriever but the version
+On the frozen, hand-reviewed test split the strongest lever is not the retriever but the version
 filter: it removes version confusion completely and lifts every method. Learned retrievers and
 rerankers did not differ significantly from filtered BM25, and the cross-encoder and late interaction
 add seconds of CPU latency. The same direction held on the earlier unreviewed pilot. With 22

@@ -1,13 +1,13 @@
 # RAG-M1 Design: Version-Aware Retrieval Benchmark and Regression Gate (revision 3)
 
-Status: **APPROVED: final RAG-M1 design** (owner decision D14, 2026-11-20, with the final clarifications recorded in §6.2, §2.1, §3.3 and §9.3). RAG-M1 is complete. Implementation requirements carried forward are listed in §9.4.
+Status: **APPROVED: final RAG-M1 design** (design decision D14, 2026-11-20, with the final clarifications recorded in §6.2, §2.1, §3.3 and §9.3). RAG-M1 is complete. Implementation requirements carried forward are listed in §9.4.
 
 - Evidence: `RAG-M1_research_evidence.md`.
 - Exact pins and reproduction commands: `RAG-M1_version_manifest.md`.
 - No application code has been written, and no experimental results exist. All numbers below are design targets or proposals unless marked otherwise.
 - Requirement IDs `P2-Rxx` refer to the roadmap PDF. This document delivers P2-M1 and fixes the plans for P2-M3, M4, M5/M7/M8 and M9.
 
-**Already approved by the owner (2026-11-20):**
+**Already approved by the author (2026-11-20):**
 - DuckDB as the corpus.
 - Versions 1.2, 1.3, 1.4 LTS, 1.5 and 2.0.
 - A 500-question target with five categories.
@@ -22,7 +22,7 @@ Status: **APPROVED: final RAG-M1 design** (owner decision D14, 2026-11-20, with 
 - Field-level evidence schema (§2.1).
 - INV-1 stated as a required, not-yet-implemented invariant (§3.3).
 
-**Revision 3 changes (owner review of revision 2):**
+**Revision 3 changes (manual review of revision 2):**
 - Documentation claims and runtime behaviour recorded separately (§2.1, §3.2). No claim of full docs/runtime alignment.
 - Rule against using unverified items as ground truth, specified as required invariant INV-1, with planned code enforcement (§3.3; not yet implemented).
 - Pilot report contents extended: rejected examples, corrections and how protocol v1 is derived (§3.4).
@@ -53,7 +53,7 @@ Non-goals: a generic DuckDB chatbot (P2-R58).
 | Item | Decision |
 |---|---|
 | Source | duckdb-web `d01484462710d49206816c9eeaeb822361ebe81c`, `docs/{1.2,1.3,1.4,1.5,2.0}/**/*.md` (2,031 files, 2,256,769 words) [VERIFIED, manifest §1.1] |
-| Change sources | The 17 release posts and 2 migration guides listed with hashes in manifest §1.2 [VERIFIED]. **Plus the GitHub release notes for v1.2.1, v1.2.2, v1.3.1 and v1.3.2 (owner decision D13), fetched at RAG-M3.** Each fetched body is stored in the repo and its source URL, retrieval time and sha256 are recorded in the manifest. The stored copy is indexed, never the live page |
+| Change sources | The 17 release posts and 2 migration guides listed with hashes in manifest §1.2 [VERIFIED]. **Plus the GitHub release notes for v1.2.1, v1.2.2, v1.3.1 and v1.3.2 (design decision D13), fetched at RAG-M3.** Each fetched body is stored in the repo and its source URL, retrieval time and sha256 are recorded in the manifest. The stored copy is indexed, never the live page |
 | Integrity | RAG-M3 recomputes every `content_hash` in manifest §1.1 and refuses to build on a mismatch [PROPOSAL] |
 | Parsing | Strip front matter (keep `title`); resolve `{% link docs/X/... %}` to `https://duckdb.org/docs/X/...`; drop Kramdown attributes and lint comments; keep tables and code blocks intact [PROPOSAL] |
 | Chunking | Heading-aware at H2/H3, target about 350 tokens with a 512 cap, about 15% overlap only when splitting a long section; never split inside a table row or code block. Tuned on dev at RAG-M5 [PROPOSAL] |
@@ -71,9 +71,9 @@ The data keeps three kinds of record apart [PROPOSAL]:
 |---|---|---|
 | **Doc claim** | What a specific docs or change-source passage says: chunk, span, version, claim text | Annotation (evidence spans) |
 | **Runtime observation** | What a pinned package returned for a probe: `probe_id`, package version, wheel sha256, raw output, platform | Probe runner (manifest §5.1) |
-| **Conflict** | A doc claim and a runtime observation for the same version that disagree. Links to both, with a short description | Comparison step at RAG-M4, confirmed by the owner |
+| **Conflict** | A doc claim and a runtime observation for the same version that disagree. Links to both, with a short description | Comparison step at RAG-M4, confirmed by the author |
 
-#### Field-level schema (owner, D14)
+#### Field-level schema (decision, D14)
 
 Each record type is its own JSONL file under `data/evidence/`, validated by a Pydantic model at RAG-M3/M4. Every record answers five questions: what the source is, which version it applies to, the exact evidence, what was observed, and its verification status. The fields that answer them are marked ★.
 
@@ -95,7 +95,7 @@ Each record type is its own JSONL file under `data/evidence/`, validated by a Py
 | `span_char_start`, `span_char_end` | int | Offsets in the source file |
 | ★ `claim_summary` | str | The claim in one normalised sentence, for example "`date_trunc` on DATE returns TIMESTAMP" |
 | `claimed_value` | str \| null | Typed value if the claim states one, for example `TIMESTAMP` |
-| ★ `verification_level` | enum `V0 \| V1 \| V2` | V1 = span found verbatim and hash matches; V2 = the owner confirmed the claim reading |
+| ★ `verification_level` | enum `V0 \| V1 \| V2` | V1 = span found verbatim and hash matches; V2 = the author confirmed the claim reading |
 | `verified_by`, `verified_at` | str \| null, datetime \| null | Who verified it and when |
 | `created_by` | enum `owner \| script \| gemini_draft` | Provenance |
 
@@ -128,7 +128,7 @@ Each record type is its own JSONL file under `data/evidence/`, validated by a Py
 | ★ `doc_version` | str | Version where they disagree |
 | ★ `description` | str | What disagrees, for example "page shows scalar `42`; 1.1.3 returns list" |
 | `detected_by` | enum `script \| owner` | How it was found |
-| ★ `status` | enum `suspected \| confirmed \| dismissed` | Only the owner can set `confirmed` or `dismissed` |
+| ★ `status` | enum `suspected \| confirmed \| dismissed` | Only the author can set `confirmed` or `dismissed` |
 | `resolution_note` | str \| null | For example "claim refers to a later version"; neither record is edited |
 | `reviewed_by`, `reviewed_at` | str \| null, datetime \| null | Who reviewed it and when |
 
@@ -154,7 +154,7 @@ Every question has exactly one **target version**.
 | **T4 Multi-hop** | Needs at least two evidence chunks | Answer citing all required chunks | 70 |
 | **T5 Unanswerable** | Feature absent in the target version, or answer not in the docs | **Abstain** with a reason | 80 |
 
-Rationale for 500: for a proportion near 0.5, ±0.05 at 95% needs about 384 items, so the 300-item test split gives about ±0.057 overall; slice intervals will be wider. **Quality beats count:** after the pilot, the owner may approve lower counts for slices limited by the number of real changes. Weak items are never used as padding.
+Rationale for 500: for a proportion near 0.5, ±0.05 at 95% needs about 384 items, so the 300-item test split gives about ±0.057 overall; slice intervals will be wider. **Quality beats count:** after the pilot, the author may approve lower counts for slices limited by the number of real changes. Weak items are never used as padding.
 
 Each item carries hard-negative tags (P2-R04):
 - **Version-confusers:** the same `doc_path` and section in incompatible versions, identified automatically.
@@ -185,9 +185,9 @@ Qrels are derived from evidence spans, not chunk IDs, so re-chunking never inval
 |---|---|---|
 | **V0 Draft** | Generated, unchecked | Gemini (drafting) |
 | **V1 Auto-checked** | Schema valid; every evidence span found verbatim in a compatible version of the pinned corpus; probe-consistent where a probe exists; not a near-duplicate of another item | Deterministic scripts |
-| **V2 Human-verified** | The owner accepted it, possibly after editing: question is clear, gold answer correct for the target version, spans sufficient, type correct | Owner |
+| **V2 Human-verified** | The author accepted it, possibly after editing: question is clear, gold answer correct for the target version, spans sufficient, type correct | Author |
 
-**Rule (approved):** headline results, resume claims and the CI gate use **only items the owner verified (V2)**. V0 and V1 items may be used for dev tuning, but are never treated as ground truth.
+**Rule (approved):** headline results, resume claims and the CI gate use **only items the author verified (V2)**. V0 and V1 items may be used for dev tuning, but are never treated as ground truth.
 
 **Required design invariant (INV-1):** no non-V2 item may contribute to headline results, resume claims or the CI gate.
 
@@ -216,17 +216,17 @@ Until then, documents describe INV-1 as a requirement, never as a working safegu
    - `R7` near-duplicate
    - `R8` docs/runtime conflict mishandled
    - `R9` other, with a comment
-2. Build the pilot change inventory (Gemini-assisted extraction). The owner reviews it, and each change with an observable effect gets a probe, run on all corpus versions with the manifest §5.1 method.
+2. Build the pilot change inventory (Gemini-assisted extraction). It is reviewed by hand, and each change with an observable effect gets a probe, run on all corpus versions with the manifest §5.1 method.
 3. Draft about 70 candidates, run the V1 checks, and select 50 that meet the composition.
-4. The owner reviews the 50 in **two batches of 25**. Each item gets accept, edit or reject, a reason code, and time spent.
+4. The manual reviews the 50 in **two batches of 25**. Each item gets accept, edit or reject, a reason code, and time spent.
 5. Write a **pilot report** (`docs/benchmark/pilot_report.md`). Every number comes from the stored review records; nothing is estimated. Contents:
    - **Acceptance by type:** for each of T1–T5, accepted unchanged, accepted after minor edit, accepted after major edit, rejected, plus the acceptance rate against the 80% threshold.
    - **Rejection reasons:** counts by reason code and by type.
-   - **Examples of rejected questions:** at least one per reason code that occurred, and at least one per type that had rejections. Each example shows the drafted question, the target version, the drafted gold answer and spans, the owner's reason and comment, and, if the item was salvageable, the corrected version.
-   - **Edit analysis:** what the owner changed on accepted-after-edit items (question wording, gold answer, spans, type, target version).
-   - **V1 check results:** failure rate by check (span not found, probe disagrees, schema, near-duplicate), and V1 false passes: items that passed V1 but the owner rejected.
+   - **Examples of rejected questions:** at least one per reason code that occurred, and at least one per type that had rejections. Each example shows the drafted question, the target version, the drafted gold answer and spans, the author's reason and comment, and, if the item was salvageable, the corrected version.
+   - **Edit analysis:** what the author changed on accepted-after-edit items (question wording, gold answer, spans, type, target version).
+   - **V1 check results:** failure rate by check (span not found, probe disagrees, schema, near-duplicate), and V1 false passes: items that passed V1 but the author rejected.
    - **Documentation conflicts:** cases found, with the doc claim and the runtime observation shown side by side (§2.1).
-   - **Bias indicators:** lexical-overlap ratio per type; share of owner-written items.
+   - **Bias indicators:** lexical-overlap ratio per type; share of hand-written items.
    - **Review time:** median and inter-quartile range per item, per type and per batch (batch 1 against batch 2 shows learning effects).
    - **Recommended corrections:** see the next list.
 6. **Deriving protocol v1.** Each problem found maps to a concrete, recorded correction:
@@ -236,12 +236,12 @@ Until then, documents describe INV-1 as a requirement, never as a working safegu
    | A rejection reason that recurs (for example ≥ 3 items, or ≥ 20% of a type's rejections) | Change the drafting prompt or rules for that type, and add the rejected example as a **negative example** in the prompt |
    | Edits that recur (for example gold answers too long, spans too wide) | Tighten the typing guide or span rules |
    | A V1 false pass | Add or strengthen an automatic check so the same failure is caught before review |
-   | A type that misses 80% | Redesign its drafting method (for example, owner-written seeds for T5), or propose a lower target for that type to the owner, with the yield data. Never pad with weak items |
+   | A type that misses 80% | Redesign its drafting method (for example, hand-written seeds for T5), or propose a lower target for that type to the author, with the yield data. Never pad with weak items |
    | Review time much higher than expected | Change the review UI or format, or batch size; never skip review |
 
    Protocol v1 is a versioned diff of v0 (prompts, guide, checks) with a **change log linking each change to the pilot evidence** that motivated it.
-7. **Validation before scale-up.** The v1 prompts redraft the rejected pilot candidates' *topics*, run the V1 checks, and show the owner a small sample (about 10) to confirm the fixes work. These are new items; the original pilot review records stay unchanged.
-8. **Owner decision:** approve protocol v1 and the scale-up plan, or run another pilot round. **The remaining 450 questions are not drafted until this approval.**
+7. **Validation before scale-up.** The v1 prompts redraft the rejected pilot candidates' *topics*, run the V1 checks, and show the author a small sample (about 10) to confirm the fixes work. These are new items; the original pilot review records stay unchanged.
+8. **Decision:** approve protocol v1 and the scale-up plan, or run another pilot round. **The remaining 450 questions are not drafted until this approval.**
 
 **Exit criteria (approved):**
 - At least 80% of items accepted, or accepted with minor edits, in every type.
@@ -253,12 +253,12 @@ Pilot items join **dev**, never test, because the protocol was tuned on them.
 
 ### 3.5 Annotation protocol (scale-up after pilot approval)
 
-1. **Change inventory (full).** Every change in the manifest's change sources, with `change_id, version, feature, before, after, source_path, probe_sql?`. The owner reviews it in batches of 25 rows.
+1. **Change inventory (full).** Every change in the manifest's change sources, with `change_id, version, feature, before, after, source_path, probe_sql?`. It is reviewed by hand in batches of 25 rows.
 2. **Executable verification.** Probes run on all five corpus versions (manifest §5.1). Results are stored with the package version and wheel hash.
 3. **Drafting.** Done in batches of 50. Prompts are versioned in git, and every response is cached (model ID, prompt hash, temperature, timestamp), so the work resumes under about 20 requests/day and never repeats a call.
 4. **V1 checks** run automatically on every draft.
 5. **Docs vs behaviour.** If a target-version page contradicts that version's probe, the item is tagged `doc_conflict`. It is kept as a diagnostic slice and excluded from headline and gated metrics.
-6. **Human review in batches of 25**, at the owner's pace. There is no deadline and no requirement to review many items at once. Review order:
+6. **Human review in batches of 25**, at the author's pace. There is no deadline and no requirement to review many items at once. Review order:
    1. ci-gate items (they must be V2 before the gate is enabled at RAG-M9)
    2. test items
    3. extra dev items
@@ -267,13 +267,13 @@ Pilot items join **dev**, never test, because the protocol was tuned on them.
    - Test: 100% V2 as the goal, reached over time. If fewer are verified when results are produced, the report uses only V2 test items and states the actual *n* and wider intervals.
    - Dev: at least 25% V2.
 8. **Bias controls.**
-   - At least 10% of questions are owner-written.
+   - At least 10% of questions are hand-written.
    - Prompts require paraphrase rather than copied identifiers.
    - The lexical-overlap ratio (share of question tokens appearing in the gold span) is reported per type.
    - Near-duplicates are removed.
 9. **Consistency check.** One annotator means no inter-annotator agreement. Instead:
    - **(a)** About 10% of each completed batch is re-labelled blind at least 7 days later, and intra-annotator Cohen's κ is reported.
-   - **(b)** Owner labels are compared with probe outcomes where probes exist.
+   - **(b)** Author labels are compared with probe outcomes where probes exist.
 
    Both are reported as single-annotator limitations.
 10. **Datasheet:** procedure, prompts, counts per type and verification level, rejection statistics, known biases, licence (DuckDB docs MIT, attribution) and splits.
@@ -303,7 +303,7 @@ One interface, `retrieve(query, version | None, k) → ranked chunks`, so one ha
 | Hybrid | RRF, k = 60 default (Cormack et al. 2009), tuned on dev | Core |
 | Fine-tuned dense | Contrastive training with version-confuser and lexical negatives, on Colab | Advanced |
 | Cross-encoder rerank | Rerank the hybrid top 50; depth tuned on dev | Advanced |
-| Late interaction | ColBERT-style; library chosen after checking maintenance. If infeasible, the problem and alternatives go to the owner; never silently dropped | Stretch |
+| Late interaction | ColBERT-style; library chosen after checking maintenance. If infeasible, the problem and alternatives go to the author; never silently dropped | Stretch |
 
 ## 5. Evaluation methodology
 
@@ -341,7 +341,7 @@ The `short_answer` field makes deterministic grading possible. Free text lives o
 - Exact match for `version` and `yes_no`.
 - **Execution equivalence** for `sql_expression`: both expressions run on the target version's pinned DuckDB package, and their results are compared.
 
-Outputs the matcher can't resolve go into an **unresolved bucket that the owner grades** in batches of 25. They are never auto-graded by an LLM for Tier H. The unresolved rate is reported.
+Outputs the matcher can't resolve go into an **unresolved bucket that the author grades** in batches of 25. They are never auto-graded by an LLM for Tier H. The unresolved rate is reported.
 
 **Version correctness (Tier H, T2).** For a T2 item with target *v*:
 - `correct` if the answer matches the gold for *v*.
@@ -355,7 +355,7 @@ Reported as accuracy, with the **wrong-version rate** reported separately becaus
 - Positives = T5 items.
 - Prediction = the `abstain` flag.
 - Report precision (correct abstentions ÷ all abstentions), recall (abstentions on T5 ÷ |T5|), F1, and the over-abstention rate on answerable items.
-- Whether the stated reason is correct (for example "introduced in 1.4") is graded by the owner on all T5 abstentions in the test split.
+- Whether the stated reason is correct (for example "introduced in 1.4") is graded by the author on all T5 abstentions in the test split.
 
 **Citation correctness (Tier H).** Computed from qrels:
 - **Citation precision:** the share of cited chunks with grade ≥ 1 for the target version.
@@ -393,7 +393,7 @@ On every pull request:
 
 ### 6.2 Decision rule (deterministic)
 
-**Requirement (owner):** the CI outcome must be a pure function of its inputs. The same candidate, baseline and config always give the same outcome, and every combination of practical and statistical significance has exactly one defined outcome. No step involves human judgement or randomness that isn't seeded.
+**Requirement (decision):** the CI outcome must be a pure function of its inputs. The same candidate, baseline and config always give the same outcome, and every combination of practical and statistical significance has exactly one defined outcome. No step involves human judgement or randomness that isn't seeded.
 
 #### Inputs
 
@@ -405,7 +405,7 @@ On every pull request:
 | Bootstrap | 10,000 paired cluster resamples (T2 sets as clusters), generator `numpy.random.Generator(PCG64(seed=20261120))`, cluster order fixed by sorted cluster ID. The same resample indices are used for all four metrics |
 | Lower bound L | The 0.625th percentile of the bootstrap R̄ distribution (`numpy.quantile`, method `"linear"`), **unrounded**. One-sided α = 0.025, Bonferroni over 4 metrics: 0.025 / 4 = 0.00625 |
 
-**Precision rule (owner, D14):**
+**Precision rule (decision, D14):**
 - Every threshold and significance comparison uses **unrounded** values: R̄ against 0, τ and C, and L against 0.
 - Rounding is applied **only when values are displayed** in reports and PR comments, to 4 decimal places.
 - Determinism with unrounded values comes from fixing the computation, not from rounding:
@@ -416,7 +416,7 @@ On every pull request:
   - fixed seed and generator;
   - pinned numpy version in the lockfile.
 - τ and C are stored in config as decimal strings and parsed once.
-- **Cross-platform note:** if the RAG-M9 determinism test ever shows a platform difference in the last bits, that is reported to the owner as a defect to fix. It is never handled by silently adding rounding.
+- **Cross-platform note:** if the RAG-M9 determinism test ever shows a platform difference in the last bits, that is reported to the author as a defect to fix. It is never handled by silently adding rounding.
 | τ, C | Practical tolerance and hard cap from §6.3, with 0 < τ < C |
 
 #### Two questions per metric
@@ -451,12 +451,12 @@ On every pull request:
 
 #### The meaningful-but-not-significant case (WARN)
 
-This is the case the owner asked about. A drop at least as large as τ was observed, but the 120-item set can't rule out that it comes from which questions happen to be in the set.
+This is the case the author asked about. A drop at least as large as τ was observed, but the 120-item set can't rule out that it comes from which questions happen to be in the set.
 
-**WARN is a fixed, non-blocking outcome: exit code 0, merge not blocked by CI.** The owner's merge decision is a normal code-review decision made outside the gate. It doesn't change the CI result, so the CI outcome stays deterministic.
+**WARN is a fixed, non-blocking outcome: exit code 0, merge not blocked by CI.** The author's merge decision is a normal code-review decision made outside the gate. It doesn't change the CI result, so the CI outcome stays deterministic.
 
 Why WARN doesn't block:
-- Blocking would fail builds on changes the data can't distinguish from noise. That is the false-alarm problem the owner asked to avoid.
+- Blocking would fail builds on changes the data can't distinguish from noise. That is the false-alarm problem the author asked to avoid.
 - Large drops are still caught without significance: anything at or beyond the hard cap C blocks unconditionally.
 
 **"10 items that got worse most": deterministic ordering.** Only items with per-item R > 0 are listed, sorted by:
@@ -465,14 +465,14 @@ Why WARN doesn't block:
 
 If fewer than 10 items got worse, all of them are listed. The list is informational and never affects the outcome.
 
-#### Baseline protection (owner, D14)
+#### Baseline protection (decision, D14)
 
-- **Approved baseline.** `baseline.json` changes **only when the owner explicitly approves an update**, through a dedicated baseline-update PR, with the approval logged in `EXECUTION_TRACKER.md`.
+- **Approved baseline.** `baseline.json` changes **only after an update is explicitly approved**, through a dedicated baseline-update PR, with the approval logged in `EXECUTION_TRACKER.md`.
   - No automatic ratcheting, and no update on merge.
   - CI jobs have no write path to it.
 - **Integrity check.** The approved baseline's sha256 is recorded in the tracker and in `gate_config`. If the file doesn't match the recorded hash, the gate reports **ERROR**. That also catches an accidental edit in an ordinary PR.
 - **Repeated WARNs.** Every PR is evaluated against **the same approved baseline**, never against the previous PR or the current `main`. So several merged WARN-level drops **add up** against it.
-- Once the total drop reaches C, or becomes significant, every later PR **BLOCKs** until it is fixed or the owner explicitly approves a new baseline.
+- Once the total drop reaches C, or becomes significant, every later PR **BLOCKs** until it is fixed or a new baseline is explicitly approved.
 - Outcomes are logged in `gate_history.jsonl` together with the baseline hash they were measured against.
 
 #### Combining the four metrics
@@ -498,15 +498,15 @@ Granularity: with about 120 retrieval-eligible items, one question flipping in a
 
 ### 6.4 Calibration and governance
 
-**Calibration at RAG-M9 (results reported to the owner before enabling):**
+**Calibration at RAG-M9 (results reported to the author before enabling):**
 - (a) **Neutral changes**, such as refactors or reordered index builds, must give Δ = 0 and PASS.
 - (b) **Benign perturbations**, such as ±5% chunk overlap or a different random seed where one exists, are used to see natural Δ spread. They should mostly PASS or WARN.
 - (c) **Injected regressions** must all BLOCK: the version filter removed, RRF degraded, 10% of chunks deleted, and a weaker embedder swapped in.
 
 **Governance:**
-- Any change to τ, C, α or the gate split needs owner approval.
-- `baseline.json` changes only through a dedicated PR the owner approves. There is no automatic ratcheting.
-- An override label needs a written justification and owner approval, and is logged in the tracker.
+- Any change to τ, C, α or the gate split needs approval.
+- `baseline.json` changes only through a dedicated PR the author approves. There is no automatic ratcheting.
+- An override label needs a written justification and approval, and is logged in the tracker.
 - **Scheduled and manual runs** (not per PR) cover all six methods in both modes and the answer metrics, including Tier M with Gemini and NLI.
 - **Acceptance demo (P2-R20):** a PR that removes the version filter is blocked, and a neutral PR passes.
 
@@ -520,9 +520,9 @@ BEIR (Thakur et al., NeurIPS 2021 Datasets & Benchmarks); ColBERT (Khattab & Zah
 |---|---|
 | Archived docs contradict behaviour [VERIFIED case] | Probes plus the `doc_conflict` diagnostic slice |
 | Gemini free-tier limits unpublished and unstable [VERIFIED / REPORTED] | Cached, resumable drafting at about 20 requests/day; no Gemini in CI or in Tier H |
-| LLM-drafted questions favour BM25 | At least 10% owner-written, paraphrase requirement, overlap statistics |
-| Too few real changes for T2/T3 targets | The pilot measures yield; counts revised with owner approval, never padded |
-| Owner review load | Pilot first, batches of 25, V2-only reporting with honest *n* |
+| LLM-drafted questions favour BM25 | At least 10% hand-written, paraphrase requirement, overlap statistics |
+| Too few real changes for T2/T3 targets | The pilot measures yield; counts revised with approval, never padded |
+| Manual review load | Pilot first, batches of 25, V2-only reporting with honest *n* |
 | CI too slow | Index cache plus a small gate split; measured at RAG-M9 |
 | Single annotator | Intra-annotator κ and probe agreement, reported as a limitation |
 | Linux results differ from Windows [ASSUMPTION A2, untested] | Probes re-run in CI at RAG-M2 |
@@ -531,15 +531,15 @@ BEIR (Thakur et al., NeurIPS 2021 Datasets & Benchmarks); ColBERT (Khattab & Zah
 
 ## 9. Decisions
 
-### 9.1 Revision 2 decisions (owner, 2026-11-20) and how revision 3 applies them
+### 9.1 Revision 2 decisions (decision, 2026-11-20) and how revision 3 applies them
 
-| # | Decision | Owner verdict | Applied in |
+| # | Decision | Author verdict | Applied in |
 |---|---|---|---|
 | 1 | Version manifest | **Approved with condition:** A1 stays labelled unverified; no claim of full docs/runtime alignment until tested; doc conflicts and runtime behaviour kept separate | §2.1, §3.2; manifest §2; evidence §0, §4.1 |
 | 2 | Pilot | **Approved:** 50 items, two batches of 25, the proposed distribution, 80% per type; the remaining 450 on hold until the pilot report is approved; the report includes rejection reasons, acceptance by category, review time and recommended corrections | §3.4 (adds rejected examples and the protocol v1 derivation) |
 | 3 | Verification levels | **Approved:** V2-only headline and CI; coverage targets kept; unverified items never silently treated as ground truth | §3.3 (enforcement in code) |
 | 4 | Two-tier evaluation | **Approved:** Tier H authoritative; Tier M supplementary, with agreement reported separately; never ground truth or gated | §5.1 |
-| 5 | CI gate | **Approved provisionally:** define every combination; deterministic outcome; calibration at RAG-M9; threshold changes need owner approval | §6.2, §6.4 |
+| 5 | CI gate | **Approved provisionally:** define every combination; deterministic outcome; calibration at RAG-M9; threshold changes need approval | §6.2, §6.4 |
 | 6 | 1.2.x/1.3.x release notes | **Approved:** add at RAG-M3, sources and hashes in the manifest | §2; manifest §1.2 |
 
 ### 9.2 Revision 3 items (approved as D14, 2026-11-20)
@@ -557,7 +557,7 @@ BEIR (Thakur et al., NeurIPS 2021 Datasets & Benchmarks); ColBERT (Khattab & Zah
 | # | Clarification | Where |
 |---|---|---|
 | 1 | Unrounded values for all threshold and significance comparisons; rounding for display only; deterministic top-10 ordering (R descending, then `item_id` ascending); PASS / PASS + note / WARN / BLOCK outcome rules unchanged | §6.2 |
-| 2 | Baseline changes only with explicit owner approval; repeated WARNs are always measured against the same approved baseline; hash check | §6.2 |
+| 2 | Baseline changes only with explicit approval; repeated WARNs are always measured against the same approved baseline; hash check | §6.2 |
 | 3 | Field-level schema for `DocClaim`, `RuntimeObservation` and `EvidenceConflict`: source, version, exact evidence, observed result and verification status; separate records even when they conflict | §2.1 |
 | 4 | Excluding unverified items is a **required invariant (INV-1), not yet implemented** | §3.3 |
 
@@ -572,9 +572,9 @@ BEIR (Thakur et al., NeurIPS 2021 Datasets & Benchmarks); ColBERT (Khattab & Zah
 | IR-5 | Fetch, store and hash the v1.2.1, v1.2.2, v1.3.1 and v1.3.2 GitHub release notes (D13) | RAG-M3 | Manifest §1.2 table filled from actual fetches |
 | IR-6 | Corpus build refuses to proceed on any `content_hash` mismatch | RAG-M3 | Test with a tampered file fails the build |
 | IR-7 | Gate: unrounded and `Fraction` comparisons, fixed seed, top-10 ordering, worst-of combination, exit codes, ERROR on stale or tampered baseline, byte-identical double run | RAG-M9 | Unit tests on hand-computed boundary cases, plus the determinism test |
-| IR-8 | Baseline protection: no CI write path; baseline update only through an owner-approved PR logged in the tracker; baseline hash recorded | RAG-M9 | Test that a modified baseline gives ERROR |
-| IR-9 | Gate calibration (neutral, benign, injected regressions) reported to the owner before enabling; any τ, C or α change needs owner approval | RAG-M9 | Owner approval logged |
-| IR-10 | Pilot: 50 items, two batches of 25, full pilot report; the remaining 450 on hold until the owner approves protocol v1 | RAG-M4 | Owner approval logged |
+| IR-8 | Baseline protection: no CI write path; baseline update only through an approved PR logged in the tracker; baseline hash recorded | RAG-M9 | Test that a modified baseline gives ERROR |
+| IR-9 | Gate calibration (neutral, benign, injected regressions) reported to the author before enabling; any τ, C or α change needs approval | RAG-M9 | Approval logged |
+| IR-10 | Pilot: 50 items, two batches of 25, full pilot report; the remaining 450 on hold until the author approves protocol v1 | RAG-M4 | Approval logged |
 | IR-11 | Tier M reported in separate tables with judge–human agreement; never gated | RAG-M5/M8 | Report template reviewed |
 
 None of these is described as working until its "done when" condition is met and shown.

@@ -569,10 +569,10 @@ jobs:
           if-no-files-found: warn
 
   # RAG-M9 evaluation-as-CI regression gate (design §6). It runs `vrag eval gate check` on the
-  # frozen V2 ci-gate split against the owner-approved baseline: exit 0 PASS/WARN, 1 BLOCK, 2 ERROR,
+  # frozen V2 ci-gate split against the approved baseline: exit 0 PASS/WARN, 1 BLOCK, 2 ERROR,
   # so BLOCK and ERROR fail the pull request. CPU only, no API calls, no secrets beyond the built-in
   # token for the release-note fetch the corpus build needs. CI never writes a baseline. Until the
-  # owner has frozen the split and approved a baseline (design §6.3: calibrate before enabling) the
+  # split is frozen and a baseline approved (design §6.3: calibrate before enabling) the
   # job reports that the gate is not enabled yet and runs nothing else.
   eval-gate:
     name: evaluation regression gate (RAG-M9)

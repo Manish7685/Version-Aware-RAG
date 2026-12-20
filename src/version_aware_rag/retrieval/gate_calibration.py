@@ -137,7 +137,7 @@ def render(label: str, gran: dict[str, Any], rows: list[dict[str, Any]]) -> str:
         "",
         f"Items: {gran['items']} retrieval-eligible, of which T2: {gran['t2_items']}. "
         "Thresholds are the design §6.3 values scaled by the D5 rule (`gate.tolerances`); "
-        "changing them needs owner approval (IR-9).",
+        "changing them needs approval (IR-9).",
         "",
         "## Granularity",
         "",

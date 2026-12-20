@@ -1,6 +1,6 @@
 # Benchmark protocol v1 (RAG-M4)
 
-Status: **adopted by the owner on 2026-11-23** for the 50-item pilot (tracker D71-D72). Protocol v0 (`protocol_v0.md`, `protocol_v0.toml`) stays in force and unchanged. Under design §3.4 step 6, protocol v1 is a versioned diff of v0 in which every change is linked to pilot evidence; this amendment contains only the changes that the drafting evidence already supports. Machine-readable parts: [`protocol_v1.toml`](protocol_v1.toml). Further v1 changes follow from the owner's pilot review (design §3.4 steps 4–6).
+Status: **adopted by the author on 2026-11-23** for the 50-item pilot (tracker D71-D72). Protocol v0 (`protocol_v0.md`, `protocol_v0.toml`) stays in force and unchanged. Under design §3.4 step 6, protocol v1 is a versioned diff of v0 in which every change is linked to pilot evidence; this amendment contains only the changes that the drafting evidence already supports. Machine-readable parts: [`protocol_v1.toml`](protocol_v1.toml). Further v1 changes follow from the author's pilot review (design §3.4 steps 4–6).
 
 ## 1. Evidence (tracker rows D64–D71)
 
@@ -25,7 +25,7 @@ Status: **adopted by the owner on 2026-11-23** for the 50-item pilot (tracker D7
 | T5 Unanswerable | 8 | 10 | 12 |
 | **Total** | **50** | **46** | **50** |
 
-Reaching 50 needs about four more accepted drafts in T1, T3 and T5. These types still have distinct, undrafted items in the existing approved inventory, with no new candidates and no duplicates. Alternative: a 46-item pilot with the current accepted drafts only. Either way, the two held T2 drafts are added only if their documentation conflict is resolved in the owner's review.
+Reaching 50 needs about four more accepted drafts in T1, T3 and T5. These types still have distinct, undrafted items in the existing approved inventory, with no new candidates and no duplicates. Alternative: a 46-item pilot with the current accepted drafts only. Either way, the two held T2 drafts are added only if their documentation conflict is resolved in the manual review.
 
 ### 2.2 T2 at scale-up (design §3.5)
 
@@ -47,11 +47,11 @@ Evidence: 5 accepted T5 drafts cited a passage from the version where the featur
 
 Item record, answer typing guide, evidence-span rules, rejection codes, review record and verification levels (v0 §3–§9), the strict validators, and the privacy rules (restricted text never sent to any external model).
 
-## Amendment 2026-11-24: T4 and T5 drafting checks (owner decision D3)
+## Amendment 2026-11-24: T4 and T5 drafting checks (design decision D3)
 
 Learned from the pilot review. Every new T4 and T5 draft must pass these checks before it can be
 counted; `vrag benchmark pilot screen` applies them as an advisory lexical screen and writes
-`benchmark/review/proposed/screen_report.md`. A flag goes to the owner; the screen decides nothing.
+`benchmark/review/proposed/screen_report.md`. A flag goes to the author; the screen decides nothing.
 
 | Check | Rule | Pilot items it would have caught |
 |---|---|---|
@@ -61,4 +61,4 @@ counted; `vrag benchmark pilot screen` applies them as an advisory lexical scree
 | T5-S3 | No redundant version pairs: one T5 item per feature; asking the same absent feature for another version adds no information | T5-09, T5-11 |
 
 The screen is lexical: it cannot see composite answers that share few words with the question,
-so the owner's review remains the final check.
+so the manual review remains the final check.

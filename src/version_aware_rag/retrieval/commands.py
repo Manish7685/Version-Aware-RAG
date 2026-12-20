@@ -207,13 +207,13 @@ def eval_items(root: Path, split: str = "auto") -> tuple[list[dict[str, Any]], s
     if split == "ext":
         if not (root / ft.SPLIT_DIR / "ext_manifest.json").is_file():
             raise FileNotFoundError("split 'ext' is not frozen (run benchmark ext freeze)")
-        return ft.load_split(root, "ext"), "frozen ext split (extension, owner-reviewed, V2)"
+        return ft.load_split(root, "ext"), "frozen ext split (extension, hand-reviewed, V2)"
     frozen = (root / ft.SPLIT_DIR / "test_manifest.json").is_file()
     if split in ("dev", "test") or (split == "auto" and frozen):
         name = "test" if split == "auto" else split
         if not frozen:
             raise FileNotFoundError(f"split {name!r} is not frozen (run pilot freeze)")
-        return ft.load_split(root, name), f"frozen {name} split (owner-reviewed, V2)"
+        return ft.load_split(root, name), f"frozen {name} split (hand-reviewed, V2)"
     from version_aware_rag.benchmark import pilot as p
     from version_aware_rag.benchmark import split as sp
     from version_aware_rag.benchmark.drafting import DRAFTS_PATH
@@ -239,7 +239,7 @@ def eval_items(root: Path, split: str = "auto") -> tuple[list[dict[str, Any]], s
         items = [sp.apply_edits(drafts[i], by[i]) for i in ids]
         return [
             x for x in items if x["review"]["decision"] != "reject"
-        ], "pilot, owner-reviewed (V2)"
+        ], "pilot, hand-reviewed (V2)"
     return [drafts[i] for i in ids], "PROVISIONAL: 50 pilot V0 drafts, not human-verified"
 
 

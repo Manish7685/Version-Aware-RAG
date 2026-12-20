@@ -1,6 +1,6 @@
 # Effect of the version filter (generated)
 
-Split: frozen test split (owner-reviewed, V2). paired cluster bootstrap (a T2 set is one cluster), filtered minus unfiltered; two-sided p-values Holm-corrected over 15 comparisons (5 methods x 3 metrics, alpha 0.05). VCR@10 is descriptive: 0 when filtered by design.
+Split: frozen test split (hand-reviewed, V2). paired cluster bootstrap (a T2 set is one cluster), filtered minus unfiltered; two-sided p-values Holm-corrected over 15 comparisons (5 methods x 3 metrics, alpha 0.05). VCR@10 is descriptive: 0 when filtered by design.
 
 | Method | Metric | Unfiltered | Filtered | Change [95% CI] | p (raw) | Holm | items better / tied / worse |
 |---|---|---|---|---|---|---|---|

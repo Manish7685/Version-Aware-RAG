@@ -22,7 +22,7 @@ re-run (see `REPRODUCE.md` §6).
 
 The original plan was to open two pull requests, one regressing and one neutral, and record that the
 `eval-gate` check fails and passes. That workflow needs a separate ci-gate split and an
-owner-approved baseline, which the small-pilot decision does not include, so it was not carried out
+approved baseline, which the small-pilot decision does not include, so it was not carried out
 and must not be run as written: with no ci-gate split the job would only report ERROR. The steps are
 kept here as a record of the original design only:
 

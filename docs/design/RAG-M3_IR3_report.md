@@ -1,6 +1,6 @@
 # RAG-M3: IR-3 status report (probe suite)
 
-Status: **report only (2026-11-22), prepared before S6a as decided by the owner (S6-D8).** It closes the S5 follow-up "IR-3 is neither marked complete nor dropped: its exact requirement and a proposed owner are reported separately after S5" (S5-D9). Nothing is implemented here and the approved S5 implementation is unchanged. **Owner decision (2026-11-22): Option B (§4).** IR-3 stays **todo, deferred to the first stage of RAG-M4**, where it is implemented together with IR-2 and the `RuntimeObservation` model; it is not implemented in RAG-M3 S6.
+Status: **report only (2026-11-22), prepared before S6a as decided by the author (S6-D8).** It closes the S5 follow-up "IR-3 is neither marked complete nor dropped: its exact requirement and a proposed milestone are reported separately after S5" (S5-D9). Nothing is implemented here and the approved S5 implementation is unchanged. **Decision (2026-11-22): Option B (§4).** IR-3 stays **todo, deferred to the first stage of RAG-M4**, where it is implemented together with IR-2 and the `RuntimeObservation` model; it is not implemented in RAG-M3 S6.
 
 ## 1. The exact requirement
 
@@ -42,17 +42,17 @@ Missing evidence: none needed for this report. There is no run of a new suite (n
 5. Tests: model validation; a fixture run where a control differs fails; truncation impossible (a long multi-line error survives intact); the existing RAG-M1 comparison (IR-4) keeps working unchanged.
 6. A real run on the six packages (local, and optionally Linux CI as `reproduced`), with the observations stored and the existing RAG-M1 expectations still matching for the original ten probes, apart from the deliberate change from truncated to full messages, which must be recorded explicitly, not silently.
 
-## 4. Placement: owner decision Option B (2026-11-22)
+## 4. Placement: design decision Option B (2026-11-22)
 
 IR-3 is not needed for the RAG-M3 acceptance criterion (roadmap P2-M3: every chunk carries version metadata, and the corpus rebuilds from the manifest), and its "done when" depends on IR-2, whose milestone is RAG-M3/M4. Options:
 
 | Option | Where | For | Against |
 |---|---|---|---|
 | A | A new RAG-M3 stage **S7** after S6, together with the `RuntimeObservation` part of IR-2, before the RAG-M3 review | keeps the RAG-M1 milestone assignment | adds scope to RAG-M3 that its acceptance criterion does not need; splits IR-2 |
-| B (recommended) | **First stage of RAG-M4**, together with all of IR-2 (`DocClaim`, `RuntimeObservation`, `EvidenceConflict`) | RAG-M4 (benchmark construction) is the first consumer: benchmark items reference `runtime_observations` by `obs_id`; IR-2 and IR-3 are built and tested together | moves IR-3 from the milestone named in the RAG-M1 design; recorded as an owner-approved re-assignment in the plan and tracker (the RAG-M1 documents are not edited) |
+| B (recommended) | **First stage of RAG-M4**, together with all of IR-2 (`DocClaim`, `RuntimeObservation`, `EvidenceConflict`) | RAG-M4 (benchmark construction) is the first consumer: benchmark items reference `runtime_observations` by `obs_id`; IR-2 and IR-3 are built and tested together | moves IR-3 from the milestone named in the RAG-M1 design; recorded as an approved re-assignment in the plan and tracker (the RAG-M1 documents are not edited) |
 | C | Mark the RAG-M1 suite as sufficient | none | does not meet three of the four requirements (no success-path control, no per-run control rule, truncated errors) and has no `RuntimeObservation` output; not recommended |
 
-**Owner decision (2026-11-22): Option B.** IR-3 is implemented in the first stage of RAG-M4, together with IR-2 and the `RuntimeObservation` model. Owner's reason: RAG-M4 is the first consumer of benchmark observations by ID, and implementing the observation model and the complete probe suite together avoids an intermediate implementation that would need restructuring.
+**Decision (2026-11-22): Option B.** IR-3 is implemented in the first stage of RAG-M4, together with IR-2 and the `RuntimeObservation` model. Author's reason: RAG-M4 is the first consumer of benchmark observations by ID, and implementing the observation model and the complete probe suite together avoids an intermediate implementation that would need restructuring.
 
 Consequences:
 

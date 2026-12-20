@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" font-family="system-ui, sans-serif" role="img" aria-label="Version filter vs no filter for each retrieval method">
 <rect width="960" height="400" fill="white"/>
 <text x="20" y="28" font-size="17" font-weight="600" fill="#111827">Version filter vs no filter, per retrieval method</text>
-<text x="20" y="48" font-size="12" fill="#4b5563">frozen ext split (extension, owner-reviewed, V2); bars are means with per-condition 95% CIs. The paired change (filtered minus unfiltered) is tested separately and is tighter.</text>
+<text x="20" y="48" font-size="12" fill="#4b5563">frozen ext split (extension, hand-reviewed, V2); bars are means with per-condition 95% CIs. The paired change (filtered minus unfiltered) is tested separately and is tighter.</text>
 <text x="28.0" y="82" font-size="13" font-weight="600" fill="#111827">MRR@10 (higher is better)</text>
 <line x1="28.0" x2="316.0" y1="340.0" y2="340.0" stroke="#e5e7eb"/><text x="24.0" y="344.0" font-size="10" text-anchor="end" fill="#6b7280">0.00</text>
 <line x1="28.0" x2="316.0" y1="280.0" y2="280.0" stroke="#e5e7eb"/><text x="24.0" y="284.0" font-size="10" text-anchor="end" fill="#6b7280">0.25</text>

@@ -1,6 +1,6 @@
 # Effect of the version filter on answers (generated)
 
-Split: frozen test split (owner-reviewed, V2). Method: hybrid. Same prompt, model and decoding in both runs; the prompt names the target version and each passage shows its own version. Only the retrieval filter differs.
+Split: frozen test split (hand-reviewed, V2). Method: hybrid. Same prompt, model and decoding in both runs; the prompt names the target version and each passage shows its own version. Only the retrieval filter differs.
 
 | Metric | Unfiltered retrieval | Filtered retrieval |
 |---|---|---|

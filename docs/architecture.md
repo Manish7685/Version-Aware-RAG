@@ -22,9 +22,9 @@ flowchart LR
     C -->|"permitted kinds only:<br/>docs_page, migration_guide"| RC["retrieval/corpus.py<br/>version compatibility: corpus/compat.py"]
     RC --> I1["BM25 index (bm25s)"]
     RC --> I2["dense index (bge-small + FAISS)"]
-    RC --> I3["fine-tuned dense index<br/>(implemented; model not trained, owner decision)"]
+    RC --> I3["fine-tuned dense index<br/>(implemented; model not trained, design decision)"]
     C --> DR["benchmark drafting (Gemini, permitted passages only)<br/>benchmark/drafting.py + fail-closed privacy audit"]
-    DR --> PI["pilot: V1 checks, owner review, split freeze<br/>benchmark/pilot.py, split.py"]
+    DR --> PI["pilot: V1 checks, manual review, split freeze<br/>benchmark/pilot.py, split.py"]
     PI --> S[("benchmark/splits/<br/>dev 15, test 25, ext 33<br/>ci_gate 48 = dev + ext")]
     S --> FT["finetune-data (dev only, leakage refused)<br/>retrieval/finetune.py"]
     FT --> I3
@@ -64,8 +64,8 @@ flowchart LR
     CI["GitHub Actions eval-gate job<br/>every push and pull request"] --> GK
 ```
 
-Gate state (2026-12-19): the `eval-gate` CI job enforces the gate on a 48-item gate split (all 15 dev and 33 extension items, owner-reviewed, disjoint from the test split), against the
-baseline whose sha256 is recorded in `configs/gate.toml`. Tolerances follow owner decision D5
+Gate state (2026-12-19): the `eval-gate` CI job enforces the gate on a 48-item gate split (all 15 dev and 33 extension items, hand-reviewed, disjoint from the test split), against the
+baseline whose sha256 is recorded in `configs/gate.toml`. Tolerances follow design decision D5
 (`gate.tolerances`); calibration: `docs/results/gate_calibration.md`. The earlier pilot
 demonstration is kept as a historical record (`REPRODUCE.md` §6).
 

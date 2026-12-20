@@ -43,7 +43,7 @@ The cross-encoder, the ColBERT checkpoint and the NLI model download on first us
 
 The provisional pilot drafts (`benchmark/drafts/`) are local only and git-ignored by design, so a
 fresh clone cannot re-evaluate the provisional numbers. The frozen splits in `benchmark/splits/`
-(written by `vrag benchmark pilot freeze` after the owner review) are committed; once they exist,
+(written by `vrag benchmark pilot freeze` after the manual review) are committed; once they exist,
 every evaluation below runs from a fresh clone on the test split (`--split auto`).
 
 ## 5. Evaluation
@@ -76,7 +76,7 @@ after its sha256 is approved and recorded in `configs/gate.toml` in a dedicated 
 
 The gate demonstration in technical report §8, `docs/gate_demo/` and `results/gate/calibration.md`
 was run on 2026-11-23 and 2026-11-24 with `--provisional` against the 50-item pilot **before** the
-owner review and the freeze. The commands below are kept as a record of what was run. **Do not re-run them on this
+manual review and the freeze. The commands below are kept as a record of what was run. **Do not re-run them on this
 tree:** once `benchmark/splits/test_manifest.json` exists, `--provisional` evaluates the **frozen
 test split's items**, so the output would no longer be the pilot demonstration, and using it to
 tune thresholds, methods or prompts would break the test split's hold-out.
@@ -110,9 +110,7 @@ uv run pre-commit run --all-files
 
 ## What was actually run, and where
 
-The record of which of these steps were executed, on which tree, with which result, is
-[`docs/reports/P2_FINAL_ACCEPTANCE_AUDIT.md`](docs/reports/P2_FINAL_ACCEPTANCE_AUDIT.md) §4. From a
-fresh clone of `main` (2026-11-24) steps §1, §2, §3, the §5 retrieval evaluation and §7 were run
+From a fresh clone of `main` (2026-11-24) steps §1, §2, §3, the §5 retrieval evaluation and §7 were run
 and passed; the retrieval results were identical to the development repository's (latency
 excluded). The §5 answer evaluation and §8 were run in the development repository.
 

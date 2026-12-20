@@ -1,13 +1,13 @@
 # RAG-M3 S4: Section Tree, Chunker and Stable IDs
 
-Status: **complete (2026-11-21). Design approved by the owner (decisions S4-D1 to S4-D12); S4a, S4b, S4c and S4d each reviewed and approved; committed as one S4 commit (S4-D7).** S4 runs in four sub-stages (S4a–S4d), each reviewed before the next; one commit after S4d (S4-D7). S5 and S6 are out of scope.
+Status: **complete (2026-11-21). Design approved by the author (decisions S4-D1 to S4-D12); S4a, S4b, S4c and S4d each reviewed and approved; committed as one S4 commit (S4-D7).** S4 runs in four sub-stages (S4a–S4d), each reviewed before the next; one commit after S4d (S4-D7). S5 and S6 are out of scope.
 
-This document records the S4 design. It builds on `RAG-M3_plan.md` §4–§5 (chunking design, refinement R1, Q3) and on the S3/S3b parser (`RAG-M3_S3_parsing.md`). Where it refines the plan, the refinement is named and owner-approved. RAG-M1 documents are not changed.
+This document records the S4 design. It builds on `RAG-M3_plan.md` §4–§5 (chunking design, refinement R1, Q3) and on the S3/S3b parser (`RAG-M3_S3_parsing.md`). Where it refines the plan, the refinement is named and approved. RAG-M1 documents are not changed.
 
 ## 1. Inputs and scope
 
 - **Input:** S3's `ParsedDocument` for every included page (2,022: 2,005 docs pages including the 2 migration guides, and 17 release posts), and, in S4d, the 4 GitHub release-note bodies from the ignored cache. **S4 never re-reads raw Markdown for docs or posts;** it consumes S3 blocks only.
-- **Output:** a section tree per page, chunks, and an empty-section record. S4c writes the chunk files, a committed chunk manifest and a committed report (§13a; the owner's S4c authorisation, 2026-11-21, moved chunk-file writing into S4). **S5 keeps** `unresolved.jsonl`, the build report, `vrag corpus validate`, the verify-parse-chunk pipeline that refuses to build on any hash mismatch, and the inclusion of the S4d release-note chunks in the build.
+- **Output:** a section tree per page, chunks, and an empty-section record. S4c writes the chunk files, a committed chunk manifest and a committed report (§13a; the author's S4c authorisation, 2026-11-21, moved chunk-file writing into S4). **S5 keeps** `unresolved.jsonl`, the build report, `vrag corpus validate`, the verify-parse-chunk pipeline that refuses to build on any hash mismatch, and the inclusion of the S4d release-note chunks in the build.
 - **Not in S4:** embeddings, indexes, retrieval, reranking, generation, benchmark questions, S5, S6.
 
 ## 2. Survey of the real corpus (read-only, 2026-11-21)
@@ -26,9 +26,9 @@ This document records the S4 design. It builds on `RAG-M3_plan.md` §4–§5 (ch
 | H1 headings different from the page title | 2 (1.5 `sql/query_syntax/unnest.md`) |
 | Estimated chunks (rough simulation of R1, not the implementation) | about 31,500 (1.2 ≈ 4.7k, 1.3 ≈ 5.5k, 1.4 ≈ 5.7k, 1.5 ≈ 6.4k, 2.0 ≈ 9.0k, posts ≈ 0.2k) |
 
-The plan's 9–13k estimate (§6) assumed H2/H3 chunking. R1 (all levels, unmerged API entries) gives about three times as many, smaller chunks. **The number is not reduced artificially** (owner, 2026-11-21); its retrieval effect is measured at RAG-M5. Build outputs (about 60–90 MB) go to the git-ignored `data/build/`.
+The plan's 9–13k estimate (§6) assumed H2/H3 chunking. R1 (all levels, unmerged API entries) gives about three times as many, smaller chunks. **The number is not reduced artificially** (decision, 2026-11-21); its retrieval effect is measured at RAG-M5. Build outputs (about 60–90 MB) go to the git-ignored `data/build/`.
 
-## 3. Owner decisions (2026-11-21)
+## 3. Decisions (2026-11-21)
 
 | # | Decision |
 |---|---|
@@ -38,7 +38,7 @@ The plan's 9–13k estimate (§6) assumed H2/H3 chunking. R1 (all levels, unmerg
 | S4-D4 | **Content** = the section's own heading as a Markdown heading, then its blocks. Ancestors only in `section_path`. Later parts don't repeat the heading. Table groups repeat the header (Q3). Breadcrumbs deferred to RAG-M5 |
 | S4-D5 | **GitHub release notes in S4d**, from the ignored cache, hash-verified against S2 first, `source_kind = github_release`, Q7 as a recorded transformation, licence uncertain / unverified / not redistributable, text never committed. Stop on any missing or changed source |
 | S4-D6 | **`configs/chunking.toml`**, separate from `corpus.toml` (the manifest's `config_sha256` is unaffected). Holds sizes, overlap, merge threshold, boundary levels 1–6, oversize rules and the two migration-guide paths |
-| S4-D7 | **One commit after S4d**; review and owner approval after each of S4a, S4b, S4c, S4d; no intermediate commits or pushes |
+| S4-D7 | **One commit after S4d**; review and approval after each of S4a, S4b, S4c, S4d; no intermediate commits or pushes |
 | S4-D8 | **Call-signature rule tightened** (S4a review): a call signature is a dotted identifier written directly before the parentheses (`database.get()`). This keeps the 18 real signatures (six Node.js method headings in 1.2, 1.3, 1.4) and makes the 29 former false positives prose (`httpfs (Wasm-Flavored)`, `HTTP(S)`, `Java (JDBC)`, `Server (Online)`, `Delta (and Unity Catalog)`, `` `IN (val1, val2, ...)` (Tuple) ``, `Upsert (Insert or Update)`). API entries: 10,670 |
 | S4-D10 | **Q7 identifiers beyond the approved pattern** (S4d): option B with a refinement. Four rules, each with its own transformation code: the approved PR attribution (` (#n)`), a bare PR URL (`#n`), a compare URL between two version tags kept as its compact range (`v1.2.0...v1.2.1`), and any remaining handle (`@[contributor]`). Each rule matches only its pattern; every application is recorded |
 | S4-D11 | **Release-note chunk output**: option A. `data/build/chunks/github_releases.jsonl` (git-ignored), a separate committed manifest with hashes, counts and metadata only, and a committed report that withholds all release-note text. S4c outputs stay byte-identical |
@@ -337,14 +337,14 @@ The loader validates the values (positive sizes, `merge_below < target < hard_li
 |---|---|---|
 | A-S4-1 | The R1 call-signature rule and the function-table cell list are exact enough | **Settled at the S4a review:** S4-D8 tightened the signature rule (47 to 18); the function-table rule as approved gives 12 (§2) |
 | A-S4-2 | Sphinx API `level` = enclosing heading level + `dt` depth, capped at 6 for the content heading line | **Confirmed at the S4a review** (for example `duckdb.Appender.append_row` is level 4 under the H2 `Connection`) |
-| A-S4-3 | For the cap, tokens are counted over the chunk's full `content` (heading line, repeated table header and overlap included) | Implemented in S4b (§8 rule 7); for the owner's S4b review |
+| A-S4-3 | For the cap, tokens are counted over the chunk's full `content` (heading line, repeated table header and overlap included) | Implemented in S4b (§8 rule 7); for the author's S4b review |
 | A-S4-4 | Identifiers outside the approved Q7 pattern | **Settled (S4-D10):** 0 "New Contributors" lines; 4 compare URLs, 2 bare PR URLs and 2 handles handled by three further recorded rules |
 | A-S4-5 | Adding `github_release` to the parser's source kinds must not change any docs or post output | **Confirmed in S4d:** S3 reports byte-identical, S4c `chunk --check` passes; no `PARSER_VERSION` bump |
 | A-S4-6 | The 96 railroad removals inside sections with content (§9.1) | **Settled by S4-D9:** `railroad_removal_lines` on nodes, empty records and chunks |
 
-## 15. Test plan (numbered; added 2026-11-21 at the owner's request)
+## 15. Test plan (numbered; added 2026-11-21 at the author's request)
 
-The S4a list below is the one presented for approval, with continuous numbering (T1–T17). S4b–S4d tests are listed now so that the owner's full S4 test list is traceable; they are implemented in their own sub-stages.
+The S4a list below is the one presented for approval, with continuous numbering (T1–T17). S4b–S4d tests are listed now so that the author's full S4 test list is traceable; they are implemented in their own sub-stages.
 
 ### S4a: section tree (`tests/unit/corpus/test_sections.py`, `tests/integration/test_real_chunking.py`)
 
@@ -386,7 +386,7 @@ Real corpus (marked `corpus`; counts pinned to the §2 survey and reported, neve
 28. **T28** IDs: canonical encoding (golden key and ID), stability across runs, unrelated insertion, content edit, duplicate paths, version separation, forced collision fails.
 29. **T29** Content reconstruction per page (§8), with overlap and repeated headers accounted separately.
 
-### S4b real-corpus validation (implemented with S4b at the owner's request)
+### S4b real-corpus validation (implemented with S4b at the author's request)
 
 - **S4b-R1** Every page reconstructs (§8) and follows the rules (512 limit, R1, API, overlap) on the whole corpus.
 - **S4b-R2** IDs unique corpus-wide; two full runs give identical serialised chunks.
@@ -395,7 +395,7 @@ Real corpus (marked `corpus`; counts pinned to the §2 survey and reported, neve
 
 ### S4c: whole corpus (integration and property tests)
 
-30. **T30** Corpus counts pinned after the owner's S4b review (31,658 chunks; per version, source kind and unit kind; API units, merges, splits, overlap, groups, oversize, empty sections, railroad records, non-redistributable chunks, 22 Liquid-branch chunks). Versions, paths, `introduced_in` and licences per source kind are covered by S4b-R4.
+30. **T30** Corpus counts pinned after the author's S4b review (31,658 chunks; per version, source kind and unit kind; API units, merges, splits, overlap, groups, oversize, empty sections, railroad records, non-redistributable chunks, 22 Liquid-branch chunks). Versions, paths, `introduced_in` and licences per source kind are covered by S4b-R4.
 31. **T31** The rendered chunk files validate (§13a) against their manifest; ID uniqueness, the 512 rule and reconstruction are covered corpus-wide by S4b-R1 and S4b-R2.
 32. **T32** The committed chunk manifest and report equal a fresh build; two full chunking runs give identical serialisations (S4b-R2).
 33. **T33** Real examples: `sql/functions/map.md` in each version (API counts and `map_extract`), `timezones.md` 1.2 and `encodings.md` 2.0 (row groups and repeated headers), the 2.0 Python reference (647 API chunks, 4 oversize blocks), 1.5 `unnest.md` (two level-1 sections), Node.js `reference.md` 1.2–1.4 (oversize list item), both migration guides, all 220 post chunks. The railroad `Syntax` page is covered in S4a (T17). The 1.5 ODBC `linux.md` conditionals are inside link URLs, so no chunk is Liquid-flagged there; the flag is pinned corpus-wide in T30 instead.
@@ -407,9 +407,9 @@ Real corpus (marked `corpus`; counts pinned to the §2 survey and reported, neve
 36. **T36** Each Q7 rule tested on its own with negative cases (another repository, PR sub-pages, issues, branch compares, e-mail addresses, already-masked handles, inline code and code blocks), the order of application, the recorded details and idempotence. Real bodies: every changed line equals the rule output, every other line is byte-identical, no PR URL, compare URL or contributor handle survives in chunk text, and the raw cache files are byte-identical.
 37. **T37** Release-note chunk metadata and licence fields (including `copyright = null`); reconstruction and rule checks; the output file validates against its manifest; the committed manifest and report equal a fresh build; no release-note text or contributor name in any committed output (fixtures and real).
 
-### Traceability to the owner's S4 test list
+### Traceability to the author's S4 test list
 
-| Owner requirement | Tests |
+| Author requirement | Tests |
 |---|---|
 | Nested heading hierarchy | T1, T2, T7 |
 | All heading levels | T1, T3 |

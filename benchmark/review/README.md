@@ -1,11 +1,11 @@
 # Pilot review (protocol v1)
 
 > **Review complete (2026-11-24).** The review set is **52 items**: the 50 pilot items plus the two
-> T2-H01 drafts the owner released from hold (decision D2, `released_holds.json`). The owner
+> T2-H01 drafts the author released from hold (decision D2, `released_holds.json`). The author
 > reviewed and confirmed all 52 decisions with AI assistance (reviewer `owner (AI-assisted)`;
 > `time_spent_seconds` are estimates, stated in each comment). `pilot_review_sheet.csv` is the
 > imported sheet and `pilot_review_records.jsonl` the stored records. The AI-generated recommendations are
-> kept in `proposed/recommendations.json` (the owner's decisions match them on all 52 rows); the
+> kept in `proposed/recommendations.json` (the author's decisions match them on all 52 rows); the
 > working copies of the proposed sheet and the advisory screen report stay local (git-ignored).
 
 The 50 pilot items are V0 drafts: **not gold, not human-verified** until you record a decision. Your decisions are stored separately in `pilot_review_records.jsonl`; the drafts and their evidence are never modified.

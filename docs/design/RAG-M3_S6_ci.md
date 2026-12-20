@@ -1,10 +1,10 @@
 # RAG-M3 S6: CI and Documentation
 
-Status: **S6a and S6b implemented and approved after independent review (2026-11-22); S6c (documentation) implemented, awaiting owner review.** Owner decisions S6-D1 to S6-D10 approved (2026-11-22); IR-3 placement decided (Option B, RAG-M4). §3 and §4 describe the job and the command as implemented; the review-driven changes to the original plan and their reasons are in §9. S6c ends with the one consolidated local S6 commit (S6-D9); D10 rehearses that exact committed state; S6d is only the push and CI evidence collection, with explicit owner approval. RAG-M3 acceptance still requires a green `corpus-rebuild` run on GitHub (§8, criterion 1).
+Status: **S6a and S6b implemented and approved after independent review (2026-11-22); S6c (documentation) implemented, awaiting manual review.** Decisions S6-D1 to S6-D10 approved (2026-11-22); IR-3 placement decided (Option B, RAG-M4). §3 and §4 describe the job and the command as implemented; the review-driven changes to the original plan and their reasons are in §9. S6c ends with the one consolidated local S6 commit (S6-D9); D10 rehearses that exact committed state; S6d is only the push and CI evidence collection, with explicit approval. RAG-M3 acceptance still requires a green `corpus-rebuild` run on GitHub (§8, criterion 1).
 
 Scope comes from `RAG-M3_plan.md` §8 (S6 row: `corpus-rebuild` CI job with a fresh checkout that fetches, verifies, builds twice, compares and validates; README, notices, `DEVELOPMENT.md`, tracker; API access in CI only through the built-in `GITHUB_TOKEN`), §2 (the `corpus-rebuild` job lives in `.github/workflows/ci.yml`; `check-upstream`), §7 P1/P2, §9 Q11 and U6, §10 (acceptance), and `RAG-M3_S5_build.md` S5-D9. All S1-S5 decisions, outputs and evidence stay as approved.
 
-## 1. Owner decisions (2026-11-22)
+## 1. Decisions (2026-11-22)
 
 | # | Decision |
 |---|---|
@@ -15,11 +15,11 @@ Scope comes from `RAG-M3_plan.md` §8 (S6 row: `corpus-rebuild` CI job with a fr
 | S6-D5 | `vrag corpus check-upstream`: minimal and read-only; checks pinned-source reachability and release-body hash consistency; modifies no manifest, cache or other project file; exit codes 0/1/2 with documented meanings (§4); **not** part of PR CI |
 | S6-D6 | The GitHub Release backup of the docs snapshot (Q11) is **deferred** (§5); no write permissions are introduced |
 | S6-D7 | The optional sampled HTTP 200 check is skipped |
-| S6-D8 | The IR-3 report is prepared separately before S6a, scoped to the S5 follow-up, without changing the approved S5 implementation: `RAG-M3_IR3_report.md`. **Placement decided (owner, 2026-11-22): Option B**: IR-3 is implemented in the first stage of RAG-M4 together with IR-2 and the `RuntimeObservation` model; it stays todo, deferred to RAG-M4, and is not implemented in S6 (no probe file changes) |
-| S6-D9 | One consolidated local S6 commit after S6c; no push without explicit owner approval |
+| S6-D8 | The IR-3 report is prepared separately before S6a, scoped to the S5 follow-up, without changing the approved S5 implementation: `RAG-M3_IR3_report.md`. **Placement decided (decision, 2026-11-22): Option B**: IR-3 is implemented in the first stage of RAG-M4 together with IR-2 and the `RuntimeObservation` model; it stays todo, deferred to RAG-M4, and is not implemented in S6 (no probe file changes) |
+| S6-D9 | One consolidated local S6 commit after S6c; no push without explicit approval |
 | S6-D10 | A fresh-clone local rehearsal before pushing, run **after** the S6 commit so that the temporary clone contains exactly the committed S6 implementation, and before S6d |
 
-### 1.1 Additional owner safeguards
+### 1.1 Additional author safeguards
 
 1. Output paths are derived from `version_aware_rag.corpus.build.ALL_OUTPUTS`, never listed by hand.
 2. The two builds are compared on both the relative output paths and their SHA-256 values.
@@ -100,7 +100,7 @@ Read-only drift check for local or manual use; never part of PR CI.
 
 Exit codes: **0** no drift (commit reachable and all four releases match); **1** drift detected (each finding names the commit or release and the differing field; release text is never printed or saved); **2** the check could not be completed (network or HTTP error, rate limit, or an unreadable configuration or manifest). Uses `GITHUB_TOKEN` when set. It writes nothing: no manifest, cache or other project file. Tests use an injected fake fetcher (no network) and assert that the file tree is byte-identical before and after.
 
-*As implemented* (`src/version_aware_rag/corpus/upstream.py`, the handler in `commands.py`; owner decisions S6b-D1 to S6b-D3 and the audit fixes in §9):
+*As implemented* (`src/version_aware_rag/corpus/upstream.py`, the handler in `commands.py`; design decisions S6b-D1 to S6b-D3 and the audit fixes in §9):
 
 **Exit-code precedence (S6b-D1).**
 - **1** if any drift is found, even when another check is incomplete; both are reported.
@@ -144,16 +144,16 @@ The backup would publish the pinned MIT docs snapshot as an asset on a release o
 | S6b | NEW `src/version_aware_rag/corpus/upstream.py`; `src/version_aware_rag/corpus/commands.py` (additive `check-upstream` registration and handler); NEW `tests/unit/corpus/test_upstream.py` |
 | S6c | `README.md`; `THIRD_PARTY_NOTICES.md`; `DEVELOPMENT.md`; `docs/design/RAG-M3_S6_ci.md` (results); `docs/design/RAG-M3_plan.md` (status, S6 row, Q11 deferral, `check-upstream`, IR-3 re-assigned to RAG-M4); external tracker. S6c ends with the one consolidated local S6 commit: the files of S6a-S6c plus the two planning documents |
 | D10 rehearsal | no repository change; evidence recorded in the external tracker only |
-| S6d | no repository change: the push (explicit owner approval) and CI evidence collection; the evidence is recorded in the external tracker, which needs no repository commit |
+| S6d | no repository change: the push (explicit approval) and CI evidence collection; the evidence is recorded in the external tracker, which needs no repository commit |
 
 ## 7. Implementation sequence
 
-1. **Planning** (this document and the IR-3 report): owner review.
-2. **S6a**: the CI job, the fresh-checkout test and the CI safety test; focused tests; owner review.
-3. **S6b**: `check-upstream` with fixture tests; focused tests; owner review.
-4. **S6c**: README, notices, `DEVELOPMENT.md`, plan and this document; full local regression (sequential); owner review; S6c ends with **the one consolidated local S6 commit** (S6-D9), made after owner approval.
+1. **Planning** (this document and the IR-3 report): manual review.
+2. **S6a**: the CI job, the fresh-checkout test and the CI safety test; focused tests; manual review.
+3. **S6b**: `check-upstream` with fixture tests; focused tests; manual review.
+4. **S6c**: README, notices, `DEVELOPMENT.md`, plan and this document; full local regression (sequential); manual review; S6c ends with **the one consolidated local S6 commit** (S6-D9), made after approval.
 5. **D10 rehearsal**: a fresh `git clone` of the local repository at exactly that S6 commit into a temporary folder; the exact CI commands of §3 run there one step at a time in the foreground (two fetches, two builds, compare, validate, corpus tests); evidence recorded in the external tracker; nothing in the repository changes.
-6. **S6d**: only the GitHub push and CI evidence collection, and only after explicit owner approval: push `main` (the existing local commits plus the S6 commit); the owner reports the CI run (screenshots or pasted output, U6); the evidence is recorded in the external tracker without another repository commit; RAG-M3 acceptance review.
+6. **S6d**: only the GitHub push and CI evidence collection, and only after explicit approval: push `main` (the existing local commits plus the S6 commit); the author reports the CI run (screenshots or pasted output, U6); the evidence is recorded in the external tracker without another repository commit; RAG-M3 acceptance review.
 
 ## 8. Acceptance criteria
 
@@ -171,7 +171,7 @@ The backup would publish the pinned MIT docs snapshot as an asset on a release o
 
 ## 9. Results (S6a, S6b, S6c)
 
-### 9.1 Owner decisions added in S6b (2026-11-22)
+### 9.1 Decisions added in S6b (2026-11-22)
 
 | # | Decision |
 |---|---|
@@ -204,7 +204,7 @@ Two independent review rounds found exception paths that escaped the CLI with a 
 - IR-3 and IR-2: deferred to the first stage of RAG-M4 (S6-D8, `RAG-M3_IR3_report.md`). No probe file was changed.
 - The Q11 backup: deferred (§5).
 - The sampled HTTP 200 check: skipped (S6-D7).
-- A live `check-upstream` request: skipped by the owner in S6c. The D10 rehearsal provides the later fresh-clone evidence.
+- A live `check-upstream` request: skipped by the author in S6c. The D10 rehearsal provides the later fresh-clone evidence.
 - No new dependency and no write permission.
 
 ### 9.5 S6d CI finding: shallow checkout

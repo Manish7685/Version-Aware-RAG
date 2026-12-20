@@ -1,6 +1,6 @@
 # Version supplied vs version read from the question (generated)
 
-Split: frozen test split (owner-reviewed, V2). stored runs; 'stated' filters only items whose question names a supported version (first mention), 'supplied' filters every item by its target version. 6 of 22 scored items name a version in the question text. The resolver was written after the test questions were seen, so this coverage describes this split and is not a held-out estimate.
+Split: frozen test split (hand-reviewed, V2). stored runs; 'stated' filters only items whose question names a supported version (first mention), 'supplied' filters every item by its target version. 6 of 22 scored items name a version in the question text. The resolver was written after the test questions were seen, so this coverage describes this split and is not a held-out estimate.
 
 | Method | Policy | MRR@10 | Recall@10 | nDCG@10 | VCR@10 |
 |---|---|---|---|---|---|

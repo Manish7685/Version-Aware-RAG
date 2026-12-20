@@ -49,7 +49,7 @@ Exact pins for the RAG corpus and the behavioural tests, captured 2026-11-20. RA
 
 **Known gap (verified):** the repository has no announcement posts for patches 1.2.1, 1.2.2, 1.3.1 or 1.3.2. Their notes exist only as GitHub releases on `duckdb/duckdb`.
 
-**Owner decision D13 (2026-11-20): add them at RAG-M3.** Not yet fetched. At RAG-M3 each one is recorded in a table here, and each row is filled only from an actual fetch:
+**Decision D13 (2026-11-20): add them at RAG-M3.** Not yet fetched. At RAG-M3 each one is recorded in a table here, and each row is filled only from an actual fetch:
 
 | Tag | Source URL | Retrieved (UTC) | Release `published_at` | sha256 of the release body (UTF-8, as fetched) | Stored copy path |
 |---|---|---|---|---|---|
@@ -75,7 +75,7 @@ One package per documentation version: **the latest patch release of that minor 
 
 The 2.0.1 wheels are tagged `cp312-abi3`; earlier ones are `cp312-cp312`. No version listed is yanked.
 
-**Unverified assumptions (owner condition, 2026-11-20: keep these labelled until tested):**
+**Unverified assumptions (author condition, 2026-11-20: keep these labelled until tested):**
 - **A1:** docs version X.Y describes the latest X.Y.z patch listed above. Patch releases normally contain fixes, not documented behaviour changes, but this hasn't been verified for every patch.
 - **A3:** the text of the `docs/X.Y` pages matches the behaviour of the pinned package. **Not tested.** One counter-example is already verified (the archived 1.1 `map_extract` page, evidence §3.3). The probes in this manifest test **package behaviour** and compare it with **release-note claims**. They do not establish that every docs page is correct.
 

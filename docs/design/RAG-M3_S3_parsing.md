@@ -1,6 +1,6 @@
 # RAG-M3 S3: Parser and Source Inspection
 
-Status: **S3 built; S3b extension (owner decisions S3-D1 = option B, and L2) built and verified locally, awaiting owner review** (2026-11-21). Not committed. S3b is described in §10; earlier sections are updated where S3b changed them.
+Status: **S3 built; S3b extension (design decisions S3-D1 = option B, and L2) built and verified locally, awaiting manual review** (2026-11-21). Not committed. S3b is described in §10; earlier sections are updated where S3b changed them.
 
 - Generated evidence:
   - `docs/reports/RAG-M3_S3_source_inspection.md`: all counts.
@@ -9,7 +9,7 @@ Status: **S3 built; S3b extension (owner decisions S3-D1 = option B, and L2) bui
 - Configuration: `configs/parsing.toml`. It is separate from `corpus.toml`, so the source manifest is unchanged by S3.
 - Scope: S3 only. The parser produces an ordered list of blocks per page, with heading blocks in place. **The section tree and chunks are S4 and are not built here.**
 
-Labels: **[MEASURED]** = counted on the pinned snapshot (commit `d01484462710…`) by the commands named; **[DECISION]** = a rule applied by the parser; **[OPEN]** = needs an owner decision.
+Labels: **[MEASURED]** = counted on the pinned snapshot (commit `d01484462710…`) by the commands named; **[DECISION]** = a rule applied by the parser; **[OPEN]** = needs a design decision.
 
 ## 1. Corrections to the RAG-M3 plan found by inspection
 
@@ -29,7 +29,7 @@ The plan was written from a survey. The real corpus differs in these points, and
 | C10 | (not in plan) | 367 `{% post_url … %}` blog links; one `{% assign x = latest_package %}` alias; one generated listing page using `{% for %}` | §3.2 |
 | C11 | (not in plan) | **2,970 Kramdown tables that CommonMark does not recognise.** Most are the per-function Description/Example/Result tables, which have no header delimiter row; a few have a delimiter with a different column count or a row missing its trailing `\|`. Kramdown (the real site renderer) displays all of them as tables. markdown-it would leave them as paragraphs and flatten their rows | Rebuilt as tables from their source rows (§3.3), so Q3's table rule applies to them too. 0 pipe-row paragraphs remain (tested) |
 
-## 2. Dependency decisions (owner Q5: only if genuinely required)
+## 2. Dependency decisions (author Q5: only if genuinely required)
 
 ### 2.1 markdown-it-py 4.3.0: added (exact pin, plus `mdurl` 0.1.2 transitively)
 
@@ -237,7 +237,7 @@ At the pinned commit, Jekyll renders the **if** branch (the variable is "1.5.6")
 | C | Replace the whole conditional with one marker | `[site:conditional maintained_duckdb_version]` | Simplest; loses the link text structure |
 | D | Keep only the else-branch | `1.4.5` | Matches what a site without the variable would show, but puts a specific, possibly wrong, version into content |
 
-My recommendation was A. **The owner chose B** (2026-11-21): both branches are preserved and labelled. A is no longer implemented. The implementation is in §10.1.
+My recommendation was A. **The author chose B** (2026-11-21): both branches are preserved and labelled. A is no longer implemented. The implementation is in §10.1.
 
 ## 8. The before/after samples (full excerpts in the samples report; 11-13 added in S3b)
 
@@ -263,7 +263,7 @@ My recommendation was A. **The owner chose B** (2026-11-21): both branches are p
 |---|---|---|
 | L1 | **S3-D1** conditional fallbacks (§7) | **Resolved:** option B, implemented in S3b (§10.1) |
 | L2 | **Release posts not yet acquired** | **Resolved:** acquired and parsed in S3b (§10.2) |
-| L10 | **Manifest over the size budget.** Adding the 17 post records took `corpus_manifest.json` to 523,929 bytes, over the 512,000-byte limit | **Resolved** by the owner-approved split (§10.4): the largest part is now 110,041 bytes |
+| L10 | **Manifest over the size budget.** Adding the 17 post records took `corpus_manifest.json` to 523,929 bytes, over the 512,000-byte limit | **Resolved** by the approved split (§10.4): the largest part is now 110,041 bytes |
 | L3 | **193 empty sections**, mostly railroad-diagram `Syntax` headings | S4 decision: keep the heading on the next chunk's path, or skip the empty section (recorded). No text exists to recover |
 | L4 | **Migration guides** are currently parsed as normal docs pages | S4 marks them `source_kind = migration_guide` (plan §4.6); no parsing change needed |
 | L5 | **Release-note retrieval cleanup** (Q7, PR lines to `(#n)`) is not yet implemented | Belongs with release-note parsing at S4/S5; the raw cache stays untouched |
@@ -272,7 +272,7 @@ My recommendation was A. **The owner chose B** (2026-11-21): both branches are p
 | L8 | **Heuristic coverage check** can't prove completeness | Mitigated by per-construct tests and the reviewed outliers (§4) |
 | L9 | **Soft line breaks** in paragraphs become spaces | Original wrapping isn't semantic; source line ranges are kept for citation |
 
-## 10. S3b extension (owner decisions, 2026-11-21)
+## 10. S3b extension (design decisions, 2026-11-21)
 
 ### 10.1 S3-D1 = option B: both branches kept and labelled
 
@@ -324,7 +324,7 @@ Tests (`test_liquid_frontmatter.py`, `test_parse.py`, `test_real_parsing.py`) co
 
 **Version metadata.** Each post's release is written explicitly in `configs/corpus.toml`, and a test checks that each post's title contains it. Every title does, for example title of `_posts/2026-05-20-announcing-duckdb-153.md` (withheld).
 
-**Licensing findings** (revised after owner review, 2026-11-21: the repository's MIT licence is recorded separately from whether it applies to website text):
+**Licensing findings** (revised after manual review, 2026-11-21: the repository's MIT licence is recorded separately from whether it applies to website text):
 
 | Evidence inspected at the pinned commit | Finding |
 |---|---|
@@ -357,7 +357,7 @@ What would resolve it (also recorded in each record as `resolution_evidence`):
 - The posts stay in the corpus: the 17 records are kept, along with parsing, hashes and checks.
 - **Raw text stays local.** The raw files are in the git-ignored cache. Committed reports never quote post text: sample excerpts, block text, transformation and warning details, and heading text for post pages are replaced by `[withheld: licence applicability uncertain, redistributable=false]`. Structure is still shown: block kinds, line ranges, counts and rule codes. `vrag corpus inspect` also writes the full samples to `data/build/RAG-M3_S3_samples_local.md`, which is git-ignored, for local review. Post titles remain in the manifest as bibliographic metadata for attribution.
 - A scan of every committable file for post lines longer than 40 characters finds only one match: the heading release-post section B (`_posts/2026-03-09-announcing-duckdb-150.md`, line 282) in `docs/design/RAG-M1_research_evidence.md`. That file is RAG-M1 evidence, committed and pushed in `5662db8`, and must not be edited. This is reported, not changed.
-- **Versioned documentation: S1 classification unchanged (owner, 2026-11-21).** The S1 classification of the five versioned documentation snapshots (`licence = MIT`, `licence_status = verified`) remains unchanged as an **approved project assumption**. It is **not a new legal determination**, and this review neither re-examines nor strengthens it. It rests on the repository LICENSE naming "documentation files". The 17 release posts stay classified as above: licence applicability `uncertain`, `licence_status = unverified`, `redistributable = false`.
+- **Versioned documentation: S1 classification unchanged (decision, 2026-11-21).** The S1 classification of the five versioned documentation snapshots (`licence = MIT`, `licence_status = verified`) remains unchanged as an **approved project assumption**. It is **not a new legal determination**, and this review neither re-examines nor strengthens it. It rests on the repository LICENSE naming "documentation files". The 17 release posts stay classified as above: licence applicability `uncertain`, `licence_status = unverified`, `redistributable = false`.
 
 **Separation from the other sources:**
 - **Versioned docs:** posts are a distinct `source_kind` (`release_post` vs `docs_page`) in both the manifest and the parse output. They never appear in `files`, and they have their own column (`posts`) and section (§11 of the report) in the inspection report.
@@ -376,7 +376,7 @@ What would resolve it (also recorded in each record as `resolution_evidence`):
 | C13 | `<details markdown='1'>` followed by Markdown **without a blank line** (7 blocks across posts and docs): CommonMark keeps that Markdown inside the HTML block, so it reached the HTML text extractor raw, and one link leaked | For blocks whose opening tag has `markdown="1"` (Kramdown's "parse the contents as Markdown"), the leading HTML part through `</summary>` is HTML; the rest is re-parsed as Markdown with correct line numbers. This also recovered 3 docs code fences previously trapped in such blocks |
 | C14 | Option B labels inside link URLs | Space-free labels (§10.1, item 8) |
 
-### 10.4 Manifest split (owner-approved, 2026-11-21; schema 4)
+### 10.4 Manifest split (approved, 2026-11-21; schema 4)
 
 | Part | Contents | Bytes |
 |---|---|---|

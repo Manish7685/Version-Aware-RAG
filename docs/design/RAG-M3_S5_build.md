@@ -1,10 +1,10 @@
 # RAG-M3 S5: Deterministic Build and Validation
 
-Status: **decisions S5-D1 to S5-D10 approved by the owner (2026-11-21). S5a complete and approved. S5b (decisions S5b-D1 to S5b-D8, and the leak-scan policy of §3.6) complete and approved after the full regression. S5c (decisions S5c-D1 to S5c-D6, and the two owner-requested improvements recorded in §4.2 and §4.3) approved after independent review. S5 complete.** One consolidated commit after S5c (S5-D10): `d471e1ec5a771bb93b07c97860eee7fdf6219503`, local, not pushed.
+Status: **decisions S5-D1 to S5-D10 approved by the author (2026-11-21). S5a complete and approved. S5b (decisions S5b-D1 to S5b-D8, and the leak-scan policy of §3.6) complete and approved after the full regression. S5c (decisions S5c-D1 to S5c-D6, and the two requested improvements recorded in §4.2 and §4.3) approved after independent review. S5 complete.** One consolidated commit after S5c (S5-D10): `d471e1ec5a771bb93b07c97860eee7fdf6219503`, local, not pushed.
 
 Scope comes from `RAG-M3_plan.md` §3 and §8 (S5 row), §10 (acceptance table) and `RAG-M3_S4_chunking.md` §1 and §11.1. S5 builds and validates the corpus; it adds no retrieval, embeddings, benchmark or generation work. S1-S4 code, configs, manifests and reports are not changed (S5a adds one CLI command to `commands.py`).
 
-## 1. Owner decisions (2026-11-21)
+## 1. Decisions (2026-11-21)
 
 | # | Decision |
 |---|---|
@@ -16,7 +16,7 @@ Scope comes from `RAG-M3_plan.md` §3 and §8 (S5 row), §10 (acceptance table) 
 | S5-D6 | **Both the S4 chunk commands and `vrag corpus build` are kept;** `build` is authoritative for the final corpus and reuses the S4 functions, writing the same S4c and S4d files byte-identically |
 | S5-D7 | **The six near-empty pages keep their chunks** and are reported as warnings; S4 outputs and counts are unchanged |
 | S5-D8 | **Version-compatibility rule** as a small, independently tested function: a chunk is compatible with target *v* if its version is *v*, or it is a change source whose `introduced_in` is at most *v*, compared as semantic versions, not strings (S5b) |
-| S5-D9 | **Not in S5:** `check-upstream` goes to S6; sampled HTTP checks are optional in S6; IR-3 (probe suite) is neither marked complete nor dropped: its exact requirement and a proposed owner are reported separately after S5 |
+| S5-D9 | **Not in S5:** `check-upstream` goes to S6; sampled HTTP checks are optional in S6; IR-3 (probe suite) is neither marked complete nor dropped: its exact requirement and a proposed milestone are reported separately after S5 |
 | S5-D10 | **One consolidated local commit after S5c**, after review; no intermediate commits |
 
 ## 2. S5a: `vrag corpus build [--check]` (`src/version_aware_rag/corpus/build.py`)
@@ -96,7 +96,7 @@ The pipeline only ever chunks manifest- and config-approved sources, and in-memo
 
 Failure cases only ever modify fixture caches in temporary folders; the real caches are read, never modified.
 
-### 2.7 Corrections after the owner's code audit (2026-11-21)
+### 2.7 Corrections after the author's code audit (2026-11-21)
 
 | # | Correction |
 |---|---|
@@ -119,7 +119,7 @@ The build stops and reports, after the individual problems: the exact mismatched
 
 The docs cache is a promisor partial clone (`blob:none`), so reading a missing blob would make git fetch it over the network and write it into the cache. `--check` sets `GIT_NO_LAZY_FETCH=1` (supported since git 2.44; the project uses git 2.47.0) for its whole run and restores the previous environment afterwards. S1's git wrapper passes the process environment to git unchanged, so no S1 code is modified. A missing object then fails as a Git environment error (exit 2) and the cache is untouched. Normal builds keep S1's behaviour.
 
-**Limitation (accepted by the owner for this milestone):** `_no_lazy_fetch` sets the variable in the process-wide environment (`os.environ`) and restores it afterwards. This assumes single-threaded CLI execution; it is not thread-safe if `run_build(check=True)` were called concurrently from several threads in one process (another thread's git calls could see, or lose, the setting).
+**Limitation (accepted by the author for this milestone):** `_no_lazy_fetch` sets the variable in the process-wide environment (`os.environ`) and restores it afterwards. This assumes single-threaded CLI execution; it is not thread-safe if `run_build(check=True)` were called concurrently from several threads in one process (another thread's git calls could see, or lose, the setting).
 
 ### 2.10 Correction tests (`tests/unit/corpus/test_build.py`)
 
@@ -127,7 +127,7 @@ Interruption before journal removal (the complete old set is restored); immediat
 
 ## 3. S5b: `vrag corpus validate` (`src/version_aware_rag/corpus/validate.py`)
 
-### 3.1 Owner decisions (2026-11-21)
+### 3.1 Decisions (2026-11-21)
 
 | # | Decision |
 |---|---|
@@ -139,7 +139,7 @@ Interruption before journal removal (the complete old set is restored); immediat
 | S5b-D6 | Compatibility compares `introduced_in` with the target's behaviour package, as integer tuples |
 | S5b-D7 | Present but unparseable outputs are errors (exit 1) |
 | S5b-D8 | `vrag corpus validate` registered additively in `commands.py` |
-| (owner) | Every output listed in `build_manifest.json` is verified: missing is exit 2, a hash, size or record mismatch is exit 1; schema and paths are validated, nothing listed is skipped |
+| (decision) | Every output listed in `build_manifest.json` is verified: missing is exit 2, a hash, size or record mismatch is exit 1; schema and paths are validated, nothing listed is skipped |
 
 ### 3.2 Order of checks (read-only; nothing is written or rebuilt)
 
@@ -168,8 +168,8 @@ Legitimate transformations (overlap, repeated table headers, split tables and li
 
 Committable files (tracked plus untracked-not-ignored, from `git ls-files`) are scanned for release-note lines and release-post lines (normalised, longer than 25 characters, front matter excluded) and for `@handle`s of 4 or more characters from the release bodies. Findings name the file and the number of matching lines, never the text, and are errors.
 
-- **Shared with the docs corpus** (owner, S5b review, narrower rule). A restricted line is not restricted if either (a) its normalised text equals a normalised line of the approved versioned documentation corpus (the manifest's docs pages, read from the cache and hash-checked), in any context; or (b) it is inside a fenced code block of its source and occurs in a docs line that is itself inside a fenced code block, as a plain substring with identical whitespace that starts and ends on token boundaries of the docs line (a token is a run of word characters or of other non-space characters). Prose and headings are never matched by containment; there is no whitespace-insensitive or token-sequence matching. On the real corpus 121 of 1,262 post lines are shared: 118 identical and 3 code lines (the 1.3 full-text-search query and two MERGE clauses that a post wraps and a docs example continues); 0 of 305 release-note lines.
-- **Documented exceptions.** `LEAK_EXCEPTIONS` in `validate.py` lists the owner-approved quotations in immutable committed files, each with a reason. An exception covers one occurrence only: the file path, the line number, the sha256 of the whole line and the sha256 of the quoted restricted line must all match. A moved or edited line, the same text in another file, a second occurrence, or another restricted line on the same line is still an error.
+- **Shared with the docs corpus** (decision, S5b review, narrower rule). A restricted line is not restricted if either (a) its normalised text equals a normalised line of the approved versioned documentation corpus (the manifest's docs pages, read from the cache and hash-checked), in any context; or (b) it is inside a fenced code block of its source and occurs in a docs line that is itself inside a fenced code block, as a plain substring with identical whitespace that starts and ends on token boundaries of the docs line (a token is a run of word characters or of other non-space characters). Prose and headings are never matched by containment; there is no whitespace-insensitive or token-sequence matching. On the real corpus 121 of 1,262 post lines are shared: 118 identical and 3 code lines (the 1.3 full-text-search query and two MERGE clauses that a post wraps and a docs example continues); 0 of 305 release-note lines.
+- **Documented exceptions.** `LEAK_EXCEPTIONS` in `validate.py` lists the approved quotations in immutable committed files, each with a reason. An exception covers one occurrence only: the file path, the line number, the sha256 of the whole line and the sha256 of the quoted restricted line must all match. A moved or edited line, the same text in another file, a second occurrence, or another restricted line on the same line is still an error.
 - Without a cache the corresponding part is a warning, as before (S5b-D2); without the docs cache no line is treated as shared, so the release-note scan is stricter, never weaker.
 
 ### 3.5 Tests
@@ -178,7 +178,7 @@ Committable files (tracked plus untracked-not-ignored, from `git ls-files`) are 
 - `tests/unit/corpus/test_validate.py` (61): a clean fixture corpus passes and nothing is written; cache-tier warnings; build-manifest schema, paths, records, bytes, hashes and inputs; missing listed or fixed outputs (exit 2); unparseable outputs (exit 1); every record rule by tampering one field; wrong version file and duplicate IDs; missing or duplicate parts; unresolved collision; M1 evidence and excluded reasons; source coverage accepting split tables, split lists, repeated headers and overlap, and reporting a missing row, a missing item, a missing chunk and heading, and source-order violations; Q7 versus missing text; the leak scan for each kind without printing the text; the §3.6 policy (docs-shared lines excluded in the shapes of the three real false positives, including a clause that only starts a longer docs line; 11 adversarial cases: the three legitimate real containment shapes excluded, the real blockquote shapes and prose-against-code not shared, a post-only sentence or heading inside a longer docs line detected, a docs code fragment excluded, a changed SQL token, a partial-token overlap, a narrower table border, stripped markup and text spanning two docs lines all detected, identical lines shared; the four exceptions matching exactly their lines, with the quoted text recovered from the files by fingerprint so no post text enters the tests; the same quotation in another file, a moved line, an edited line and a second occurrence still detected; a similar heading still detected; the cache-absent warnings unchanged); CLI exit codes 0, 0 with warnings, 1, 2 and the unloadable-manifest and missing-config cases.
 - `tests/integration/test_corpus_validate.py` (4): read-only on the real corpus (outputs, `data/build` and the cache's `.git` byte-identical), every rule passing (exit 0), the leak-scan policy counts (4 exception occurrences, 121 shared post lines, 0 shared release lines), pinned warnings and coverage counts.
 
-### 3.6 Leak-scan findings on the real corpus and the owner's policy (S5b review, 2026-11-21)
+### 3.6 Leak-scan findings on the real corpus and the author's policy (S5b review, 2026-11-21)
 
 The first real run of the S5b-D5 heuristic reported 5 files: 6 distinct (file, matched line) pairs, 8 file lines, all release-post lines, no release-note text and no handle. Earlier summaries said "2 genuine headings", counting files; it is 3 heading-pair matches in 2 files (4 file lines).
 
@@ -191,11 +191,11 @@ The first real run of the S5b-D5 heuristic reported 5 files: 6 distinct (file, m
 | `docs/design/RAG-M1_research_evidence.md:109, 217` | the 1.5 post heading on a datetime function change (37 characters) | genuine post-only heading, quoted twice as RAG-M1 evidence |
 | `docs/design/RAG-M3_S3_parsing.md:359` | the same 1.5 heading | genuine post-only heading, quoted in S3 when reporting the RAG-M1 finding |
 
-Owner policy: the false positives are removed by the general docs-shared rule of §3.4, not by file-specific exceptions. A first, plain-containment form of that rule was rejected after adversarial tests: it also matched post-only sentences and headings inside longer docs lines, partial tokens (`> 10` in `> 100`), a narrower table border inside a wider one, and text exposed by stripped markup; the approved narrower rule (code-block lines only, token-aligned, identical whitespace) handles all of these and keeps exactly the three legitimate code cases; the four genuine quotations are covered by the four exact `LEAK_EXCEPTIONS`; the documents stay unchanged; nothing is downgraded to a warning. Result: 0 leak errors; `vrag corpus validate` exits 0 with the 4 warnings of §3.2.
+Author policy: the false positives are removed by the general docs-shared rule of §3.4, not by file-specific exceptions. A first, plain-containment form of that rule was rejected after adversarial tests: it also matched post-only sentences and headings inside longer docs lines, partial tokens (`> 10` in `> 100`), a narrower table border inside a wider one, and text exposed by stripped markup; the approved narrower rule (code-block lines only, token-aligned, identical whitespace) handles all of these and keeps exactly the three legitimate code cases; the four genuine quotations are covered by the four exact `LEAK_EXCEPTIONS`; the documents stay unchanged; nothing is downgraded to a warning. Result: 0 leak errors; `vrag corpus validate` exits 0 with the 4 warnings of §3.2.
 
 ## 4. S5c: extended build report (`src/version_aware_rag/corpus/report_stats.py`)
 
-### 4.1 Owner decisions (2026-11-21)
+### 4.1 Decisions (2026-11-21)
 
 | # | Decision |
 |---|---|
@@ -215,9 +215,9 @@ Owner policy: the false positives are removed by the general docs-shared rule of
 | `warnings.section_path_fallback` | count and chunk ids |
 | `warnings.cross_version_duplicates` | count (detail in `duplicates`) |
 | `duplicates` | groups of identical content in two or more versions (GitHub release notes excluded), chunks in those groups, groups by number of versions, and pairs of versions; counting only, nothing is deduplicated |
-| `sizes.token_histogram` | chunks per token bin (the S4c report's boundaries 0, 32, 64, 128, 256, 350, 512, 513; the last bin ends before 10^9) for the version files, the release notes and the logical corpus. Every token count is checked first: a value below 0 or at least 10^9 raises `TokenCountError` naming the chunk id and the value, and is never skipped or placed in another bin; the error is raised while the outputs are rendered in memory, so nothing is written (owner, S5c review) |
+| `sizes.token_histogram` | chunks per token bin (the S4c report's boundaries 0, 32, 64, 128, 256, 350, 512, 513; the last bin ends before 10^9) for the version files, the release notes and the logical corpus. Every token count is checked first: a value below 0 or at least 10^9 raises `TokenCountError` naming the chunk id and the value, and is never skipped or placed in another bin; the error is raised while the outputs are rendered in memory, so nothing is written (decision, S5c review) |
 | `parse_warnings` | count, pages, counts by code, and each warning (version, path, source kind, included or not, code, line) for every parsed page, restricted pages included |
-| `includes` | dropped and partial include transformations (version, path, the page's `include_in_corpus`, code, line), excluded pages included, and per rule its class, count and handling (`include_in_corpus` added after the owner's S5c review) |
+| `includes` | dropped and partial include transformations (version, path, the page's `include_in_corpus`, code, line), excluded pages included, and per rule its class, count and handling (`include_in_corpus` added after the author's S5c review) |
 
 The definitions of oversized chunks, near-empty pages, section-path fallbacks and cross-version duplicates are those of S5b's `add_warnings` (same predicates on the same chunks); `report_stats` cannot import `validate` (import cycle), so the threshold is repeated and pinned by a test. Every list is sorted, histogram bins are fixed, and the JSON is written with sorted keys, so independent builds stay byte-identical.
 
@@ -225,7 +225,7 @@ The definitions of oversized chunks, near-empty pages, section-path fallbacks an
 
 - `vrag corpus build --check` before regenerating: `DIFFERS` for exactly `data/build/build_report.json` and `data/manifest/build_manifest.json`, `ok` for the other 12 outputs; nothing written (snapshot of 266 entries byte-identical). The normal build then wrote exactly those two files; every other output `unchanged`.
 - `build_report.json`: 6,250 to 90,812 bytes (sha256 `69872b23…3d96`); pre-existing keys unchanged apart from `schema_version` 1 to 2. `build_manifest.json`: 4,060 to 4,061 bytes, sha256 `bd9cc39b…6848` to `15b7068f…0c7f`; the only changed lines are the build report's `bytes` and `sha256`.
-- After the owner's S5c review (include provenance, histogram validation): `build --check` again showed exactly the build report and the build manifest differing (12 outputs ok, nothing written) and the normal build wrote only those two. `build_report.json` 90,812 to 95,142 bytes (sha256 `32c8bfac…4d8f`); with the new field removed it equals the previous report exactly. `build_manifest.json` stays 4,061 bytes, sha256 `15b7068f…0c7f` to `f8ba1b78…108a`, again only the build report's `bytes` and `sha256`. Of the 117 include records, 116 are on included pages; the one on an excluded page is `include_filterbar_removed` in `docs/2.0/guides/overview.md`.
+- After the author's S5c review (include provenance, histogram validation): `build --check` again showed exactly the build report and the build manifest differing (12 outputs ok, nothing written) and the normal build wrote only those two. `build_report.json` 90,812 to 95,142 bytes (sha256 `32c8bfac…4d8f`); with the new field removed it equals the previous report exactly. `build_manifest.json` stays 4,061 bytes, sha256 `15b7068f…0c7f` to `f8ba1b78…108a`, again only the build report's `bytes` and `sha256`. Of the 117 include records, 116 are on included pages; the one on an excluded page is `include_filterbar_removed` in `docs/2.0/guides/overview.md`.
 - Oversized chunks 171 (code block 164, list item 3, API entry block 4); near-empty pages 6 (the 1.2 and 1.3 `extensions/troubleshooting.md` and `sql/statements/create_secret.md`, the 1.5 and 2.0 `quack/setup/overview.md`); section-path fallbacks 22; cross-version duplicate groups 6,283 covering 23,691 chunks (in 2, 3, 4 and 5 versions: 2,199, 1,304, 1,203 and 1,577 groups). All equal S5b's validation counts.
 - Token histogram of the logical corpus (bins as above): 7,078, 8,754, 7,843, 4,513, 1,911, 1,404, 6, 171.
 - Parse warnings 52 on 24 pages: `html_block_generic_text` 30, `api_dt_without_id` 14, `front_matter_missing` 4 (the four GitHub release bodies, which have no front matter), `markdown_link_unparsed` 2, `liquid_tag_unsupported` 1, `liquid_for_loop_removed` 1; 42 on docs pages, 6 on release posts, 4 on release notes, 2 on excluded pages.

@@ -27,7 +27,7 @@ Other labels:
 |---|---|---|---|
 | **A1** | Docs version X.Y describes the latest X.Y.z patch (1.2.2, 1.3.2, 1.4.5, 1.5.6, 2.0.1) | Gold answers are checked against these packages | Partly, at RAG-M3/M4: every benchmark item with an executable claim gets a probe on that package; disagreements become `doc_conflict`. Never fully proven, so it stays labelled |
 | **A2** | Probe results on Linux (manylinux wheels) equal the Windows results | CI runs on Linux | Re-run the probes in CI at RAG-M2 and compare `results` objects |
-| **A3** | The `docs/X.Y` page text matches the behaviour of the X.Y package | It decides whether a docs passage is valid evidence | **Not tested in general.** One counter-example is verified (§3.3). Checked per item at RAG-M4, where probes exist; unprobeable items rely on owner review and stay unconfirmed at runtime |
+| **A3** | The `docs/X.Y` page text matches the behaviour of the X.Y package | It decides whether a docs passage is valid evidence | **Not tested in general.** One counter-example is verified (§3.3). Checked per item at RAG-M4, where probes exist; unprobeable items rely on manual review and stay unconfirmed at runtime |
 
 **Revision 3 changes:**
 - Evidence kinds separated (§0.1) and assumption register added (§0.2).
@@ -292,5 +292,5 @@ Sources: [Rate limits](https://ai.google.dev/gemini-api/docs/rate-limits), [rate
 | 7 | The control probe behaves identically across 1.1.3–2.0.1, by design default | VERIFIED-RUNTIME (§4.2) |
 | 8 | Docs version X.Y describes the latest X.Y.z patch | ASSUMPTION A1 |
 | 9 | Probe results are identical on Linux | ASSUMPTION A2 (check at RAG-M2) |
-| 10 | DuckDB, versions 1.2 / 1.3 / 1.4 / 1.5 / 2.0, manifest pins | Owner decision, 2026-11-20 (approved with conditions) |
+| 10 | DuckDB, versions 1.2 / 1.3 / 1.4 / 1.5 / 2.0, manifest pins | Decision, 2026-11-20 (approved with conditions) |
 | 11 | pandas is the runner-up | PROPOSAL |

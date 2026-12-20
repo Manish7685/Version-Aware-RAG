@@ -1,6 +1,6 @@
 # Gate calibration (ci-gate split (V2))
 
-Items: 45 retrieval-eligible, of which T2: 3. Thresholds are the design §6.3 values scaled by the D5 rule (`gate.tolerances`); changing them needs owner approval (IR-9).
+Items: 45 retrieval-eligible, of which T2: 3. Thresholds are the design §6.3 values scaled by the D5 rule (`gate.tolerances`); changing them needs approval (IR-9).
 
 ## Granularity
 

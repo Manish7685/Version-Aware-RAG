@@ -1,6 +1,6 @@
 # Benchmark protocol v0 (RAG-M4 S2)
 
-Status: **v0 draft for the 50-item pilot, awaiting owner review.** Source of the requirements: `docs/design/RAG-M1_design.md` §3 (approved, D14), especially §3.4 steps 1–2. Machine-readable parts are in [`protocol_v0.toml`](protocol_v0.toml); the drafting prompt templates are in [`prompts/`](prompts) and are recorded there by sha256. Nothing in S2 drafts questions or calls any model: the prompts are versioned now so that they can be reviewed before S3 uses them. Protocol v1 will be a versioned diff of this file, with each change linked to pilot evidence (design §3.4 step 6).
+Status: **v0 draft for the 50-item pilot, awaiting manual review.** Source of the requirements: `docs/design/RAG-M1_design.md` §3 (approved, D14), especially §3.4 steps 1–2. Machine-readable parts are in [`protocol_v0.toml`](protocol_v0.toml); the drafting prompt templates are in [`prompts/`](prompts) and are recorded there by sha256. Nothing in S2 drafts questions or calls any model: the prompts are versioned now so that they can be reviewed before S3 uses them. Protocol v1 will be a versioned diff of this file, with each change linked to pilot evidence (design §3.4 step 6).
 
 ## 1. Inputs
 
@@ -50,13 +50,13 @@ Each gold answer has exactly one type. The answer is the shortest complete answe
 4. **T3** needs at least one change-source span (release post, migration guide or GitHub release note) and, where the docs state the behaviour, a docs span.
 5. **T4** needs at least two spans from different sections or pages.
 6. **T5** has no gold span; it records why the answer is absent (feature absent in the target version, or not documented).
-7. **Restricted sources (owner decisions Q8, D22; RAG-M4 D1).** Release-note and release-post text is never committed. Spans from those sources are stored as `DocClaim` records whose text lives only in the git-ignored sidecar; benchmark files reference them by `claim_id`. Questions, gold answers, aliases and notes never quote them.
+7. **Restricted sources (design decisions Q8, D22; RAG-M4 D1).** Release-note and release-post text is never committed. Spans from those sources are stored as `DocClaim` records whose text lives only in the git-ignored sidecar; benchmark files reference them by `claim_id`. Questions, gold answers, aliases and notes never quote them.
 
 ## 6. Documentation and runtime evidence
 
 - The benchmark measures retrieval from **documentation**. Runtime observations confirm or contradict a docs answer; they never replace it.
 - `gold_basis = docs+runtime` only when a canonical `RuntimeObservation` for the target version's package agrees with the docs answer. Scratch runs are not evidence.
-- If a target-version page contradicts that version's observation, the item gets `doc_conflict = true`, the docs answer and the runtime answer are stored **separately**, and the item becomes a diagnostic item, excluded from headline and gated metrics (design §2.1, §3.5 step 5). A conflict is first recorded as a **suspected** `EvidenceConflict`; only an owner review confirms or dismisses it.
+- If a target-version page contradicts that version's observation, the item gets `doc_conflict = true`, the docs answer and the runtime answer are stored **separately**, and the item becomes a diagnostic item, excluded from headline and gated metrics (design §2.1, §3.5 step 5). A conflict is first recorded as a **suspected** `EvidenceConflict`; only an manual review confirms or dismisses it.
 
 ## 7. Rejection reason codes (final for v0)
 
@@ -74,28 +74,28 @@ Each gold answer has exactly one type. The answer is the shortest complete answe
 
 An item may get several codes; the first is the primary reason.
 
-## 8. Review record (owner, pilot batches of 25)
+## 8. Review record (decision, pilot batches of 25)
 
 For every item: `decision` (`accept`, `accept_minor_edit`, `accept_major_edit`, `reject`), `reason_codes` (zero or more of R1–R9; R9 needs a comment), `comment`, `edits` (what changed: question wording, gold answer, spans, type, target version), `time_spent_seconds`, `reviewer`, `review_batch`. Every pilot-report number (design §3.4 step 5) comes from these records.
 
 ## 9. Verification levels
 
-V0 drafts are never ground truth; V1 means every automatic check passed (S4); V2 means the owner accepted the item. Headline results, resume claims and the CI gate use only V2 items (INV-1, IR-1); an edit after V2 demotes the item to V1.
+V0 drafts are never ground truth; V1 means every automatic check passed (S4); V2 means the author accepted the item. Headline results, resume claims and the CI gate use only V2 items (INV-1, IR-1); an edit after V2 demotes the item to V1.
 
 ## 10. Drafting (S3, not started)
 
-Drafting uses the templates in `prompts/` with a model approved by the owner. Every request and response is cached with the model id, prompt sha256, temperature and timestamp, so that work resumes under the free-tier limits and no call is repeated (design §3.5 step 3). The API key comes from an environment variable and is never written to a file or log.
+Drafting uses the templates in `prompts/` with a model approved by the author. Every request and response is cached with the model id, prompt sha256, temperature and timestamp, so that work resumes under the free-tier limits and no call is repeated (design §3.5 step 3). The API key comes from an environment variable and is never written to a file or log.
 
-**Owner decision (2026-11-23, S2 review): restricted text never goes to an external model.** Release-note and release-post text (restricted sources: licence not established, Q8 and D22) is never sent to Gemini or any other external model or service, in any prompt, input or request. Restricted evidence stays local (the git-ignored D1 sidecar). Later candidate generation uses only permitted evidence: the MIT-licensed documentation pages and migration guides, and this project's own inventory descriptions; restricted claims are referenced by `claim_id` only.
+**Decision (2026-11-23, S2 review): restricted text never goes to an external model.** Release-note and release-post text (restricted sources: licence not established, Q8 and D22) is never sent to Gemini or any other external model or service, in any prompt, input or request. Restricted evidence stays local (the git-ignored D1 sidecar). Later candidate generation uses only permitted evidence: the MIT-licensed documentation pages and migration guides, and this project's own inventory descriptions; restricted claims are referenced by `claim_id` only.
 
 The change inventory was built deterministically from the cited sources, with no external model. Gemini is used only in S3 for drafting candidate questions, from permitted evidence.
 
-## 11. Open items for the owner (not decided in v0)
+## 11. Open items for the author (not decided in v0)
 
 | # | Item |
 |---|---|
 | O1 | Decided (see §10): restricted text is never sent to an external model. |
 | O2 | VARIANT (`chg-1.5-05`): the runtime boundary (1.3→1.4) differs from the first documented version (1.5); its attribution needs a decision before it can become a pilot item. |
-| O3 | `MERGE INTO` with several matching source rows (`chg-2.0-11`): the scratch run disagrees with the 2.0 docs; a canonical observation comes first, then a suspected `EvidenceConflict` for owner review. |
-| O4 | The inventory has 20 pilot candidates (design: about 15), 10 of them at the 1.5→2.0 boundary; the owner may select or rebalance. |
-| O5 | The V1 "probe-consistent" check (design §3.3) needs canonical observations: the canonical committed `vrag probes run` is still pending (clean tree, owner approval). |
+| O3 | `MERGE INTO` with several matching source rows (`chg-2.0-11`): the scratch run disagrees with the 2.0 docs; a canonical observation comes first, then a suspected `EvidenceConflict` for manual review. |
+| O4 | The inventory has 20 pilot candidates (design: about 15), 10 of them at the 1.5→2.0 boundary; the author may select or rebalance. |
+| O5 | The V1 "probe-consistent" check (design §3.3) needs canonical observations: the canonical committed `vrag probes run` is still pending (clean tree, approval). |

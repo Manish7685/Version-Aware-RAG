@@ -1,15 +1,15 @@
 # RAG-M3 Plan: Corpus Collection and Version Metadata
 
-Status: **revision 10 (2026-11-22).** S1, S2, S3 + S3b and S4 committed locally. **S5 complete:** decisions S5-D1 to S5-D10 approved (`RAG-M3_S5_build.md`); S5a (deterministic build pipeline, `vrag corpus build`) approved; S5b (corpus validation, `vrag corpus validate`) approved; S5c (extended build report) approved; committed locally as the single S5 commit `d471e1ec5a771bb93b07c97860eee7fdf6219503` (S5-D10, not pushed). S3 findings refine this plan (C1–C14, `RAG-M3_S3_parsing.md` §1 and §10); the manifest size budget was resolved by the owner-approved split (`RAG-M3_S3_parsing.md` §10.4). S4 moved chunk-file writing out of S5 (owner, S4c). `check-upstream` and the optional sampled URL check are assigned to S6 (S5-D9). **S6 (`RAG-M3_S6_ci.md`, owner decisions S6-D1 to S6-D10; added in revision 10):**
+Status: **revision 10 (2026-11-22).** S1, S2, S3 + S3b and S4 committed locally. **S5 complete:** decisions S5-D1 to S5-D10 approved (`RAG-M3_S5_build.md`); S5a (deterministic build pipeline, `vrag corpus build`) approved; S5b (corpus validation, `vrag corpus validate`) approved; S5c (extended build report) approved; committed locally as the single S5 commit `d471e1ec5a771bb93b07c97860eee7fdf6219503` (S5-D10, not pushed). S3 findings refine this plan (C1–C14, `RAG-M3_S3_parsing.md` §1 and §10); the manifest size budget was resolved by the approved split (`RAG-M3_S3_parsing.md` §10.4). S4 moved chunk-file writing out of S5 (decision, S4c). `check-upstream` and the optional sampled URL check are assigned to S6 (S5-D9). **S6 (`RAG-M3_S6_ci.md`, design decisions S6-D1 to S6-D10; added in revision 10):**
 - S6a (the `corpus-rebuild` CI job) and S6b (`vrag corpus check-upstream`) are implemented and approved after independent review.
-- S6c (documentation) is implemented and awaiting owner review.
+- S6c (documentation) is implemented and awaiting manual review.
 - The sampled URL check was skipped (S6-D7), and the Q11 backup is deferred (S6-D6).
-- IR-3 (RAG-M1 probe suite) is re-assigned to the first stage of RAG-M4, together with IR-2 (S6-D8, owner Option B; `RAG-M3_IR3_report.md`); it is not part of RAG-M3.
+- IR-3 (RAG-M1 probe suite) is re-assigned to the first stage of RAG-M4, together with IR-2 (S6-D8, author Option B; `RAG-M3_IR3_report.md`); it is not part of RAG-M3.
 - S6 is not yet committed or pushed. **RAG-M3 acceptance still requires a green `corpus-rebuild` run on GitHub.**
 
 Authorities: `RAG-M1_design.md` (approved, D14), `RAG-M1_research_evidence.md`, `RAG-M1_version_manifest.md`, roadmap P2-M3 ("every chunk carries version metadata; the corpus rebuilds from a manifest"). **This plan does not modify the M1 documents.** Where it proposes a deviation from M1 it says so, and that item needs approval (§9).
 
-Labels: **[VERIFIED]** (command run in this session, output recorded here), **[M1]** (approved decision), **[NEW]** (observation made in this session), **[PROPOSAL]**, **[OPEN]** (owner decision needed).
+Labels: **[VERIFIED]** (command run in this session, output recorded here), **[M1]** (approved decision), **[NEW]** (observation made in this session), **[PROPOSAL]**, **[OPEN]** (design decision needed).
 
 ## 1. Verified facts
 
@@ -26,7 +26,7 @@ Labels: **[VERIFIED]** (command run in this session, output recorded here), **[M
 
 | Docs version | `docs/X.Y` at pinned commit | .md files | .md bytes | Other files in the tree | Behaviour package (A1) | Status |
 |---|---|---|---|---|---|---|
-| 1.1 | present | 346 | 2.98 MB | 2.77 MB JS tutorial bundle, fonts, CSS | 1.1.3 | **Not in the corpus** (M1; reconfirmed by owner Q1). 1.1.3 stays a behaviour-test reference package only |
+| 1.1 | present | 346 | 2.98 MB | 2.77 MB JS tutorial bundle, fonts, CSS | 1.1.3 | **Not in the corpus** (M1; reconfirmed by author Q1). 1.1.3 stays a behaviour-test reference package only |
 | 1.2 | present | 361 | 3.24 MB | 2.77 MB JS, fonts, CSS (excluded) | 1.2.2 | M1 corpus |
 | 1.3 | present | 370 | 3.65 MB | `.rst`, `objects.inv` (excluded) | 1.3.2 | M1 corpus |
 | 1.4 LTS | present | 385 | 3.85 MB | same | 1.4.5 | M1 corpus |
@@ -57,7 +57,7 @@ Labels: **[VERIFIED]** (command run in this session, output recorded here), **[M
 
 [NEW] What they contain: one sentence (a fixed boilerplate opening, essentially identical across these patch release bodies), then an auto-generated `## What's Changed` list of pull-request titles in the form `* <title> by @<user> in https://github.com/duckdb/duckdb/pull/<n>`. v1.2.1 has 85 such lines and v1.3.2 has 53. These are terse engineering notes, not user documentation. They are useful for "was X fixed in 1.2.2?" questions, but they are low-signal for most retrieval and contain contributor handles.
 
-[VERIFIED] Tags are lightweight (no peeled `^{}` entry), so the tag ref points directly at the commit shown. A release body can still be edited later, so the fetched body is hashed and every build re-verifies it. Under owner Q8 the raw copy is kept in the local cache only, not committed (§4.6).
+[VERIFIED] Tags are lightweight (no peeled `^{}` entry), so the tag ref points directly at the commit shown. A release body can still be edited later, so the fetched body is hashed and every build re-verifies it. Under author Q8 the raw copy is kept in the local cache only, not committed (§4.6).
 
 ### 1.4 Document format (survey of all 2,031 pages; one pass takes 7.6 s)
 
@@ -83,10 +83,10 @@ Labels: **[VERIFIED]** (command run in this session, output recorded here), **[M
 ## 2. M1 decisions this plan keeps
 
 - Corpus: DuckDB docs 1.2, 1.3, 1.4 LTS, 1.5, 2.0 at the pinned commit; integrity check against M1 manifest §1.1 `content_hash`, refusing to build on a mismatch (IR-6).
-- Change sources: 17 posts, 2 migration guides, plus the four 1.2.x/1.3.x GitHub releases (D13, IR-5), hashed. Under the owner's stricter licence treatment (Q8) their raw text is kept locally and **not committed** (§4.6, §7).
+- Change sources: 17 posts, 2 migration guides, plus the four 1.2.x/1.3.x GitHub releases (D13, IR-5), hashed. Under the author's stricter licence treatment (Q8) their raw text is kept locally and **not committed** (§4.6, §7).
 - Parsing: strip front matter (keep title), resolve `{% link %}`, drop Kramdown attributes and lint comments, keep tables and code intact.
 - Chunk metadata as in M1 design §2, extended (§5). Version compatibility rule: a chunk is compatible with target *v* if `version == v`, or if it is a change source with `introduced_in ≤ v`.
-- Raw corpus not committed; the manifest and fetch code are committed. **Refinement (owner Q8):** release-note raw copies are *not* committed, only their metadata and hashes (M1 had proposed committing them).
+- Raw corpus not committed; the manifest and fetch code are committed. **Refinement (author Q8):** release-note raw copies are *not* committed, only their metadata and hashes (M1 had proposed committing them).
 - Docs claims and runtime observations stay separate record types (`DocClaim`, `RuntimeObservation`; M1 §2.1). **M3 produces chunks only.** Claims and observations are created at RAG-M4.
 - Assumptions A1 and A3 stay labelled unverified. Nothing in M3 asserts that a docs page is correct.
 
@@ -136,7 +136,7 @@ Nothing here is claimed optimal. Parameters are explicit in `configs/corpus.toml
 2. Build a heading tree. `section_path` = `[page title, H2, H3, …]`; an H1 equal to the title is skipped.
 3. **Section unit = the content directly under one heading, up to the next heading of any level** (H2–H6).
 
-### 4.1a M3 implementation refinement R1: section boundaries at all heading levels (owner Q2, approved with conditions)
+### 4.1a M3 implementation refinement R1: section boundaries at all heading levels (author Q2, approved with conditions)
 
 This refines M1 design §2 ("heading-aware at H2/H3"). **The M1 design document is not changed.** The refinement is recorded here, in the manifest's `config` block (`chunker.boundary_levels = [2,3,4,5,6]`), and in the datasheet at RAG-M4.
 
@@ -170,7 +170,7 @@ This refines M1 design §2 ("heading-aware at H2/H3"). **The M1 design document 
 - **Target about 350 tokens, cap 512** (M1).
 - **Tiny prose units** merge only under the rules in §4.1a. **Tiny API entries stay single.**
 - **Long units** (> 512) split at block boundaries, with about 15% overlap (whole blocks) only when splitting (M1). Parts keep the unit's `section_path` and get `part_ordinal`/`part_count`.
-- **A single code block or table larger than the cap (owner Q3):**
+- **A single code block or table larger than the cap (author Q3):**
   - **Tables:** split between rows, repeating the header row in every part; a row is never split. A single row over the cap stays intact with `oversize = true`.
   - **Code blocks:** kept whole as one chunk even over the cap, `oversize = true`, listed in the build report, never truncated. Revisited at RAG-M5 against the embedder's real input limit.
   - **No overlapping duplicate chunks** for oversize blocks.
@@ -186,7 +186,7 @@ This refines M1 design §2 ("heading-aware at H2/H3"). **The M1 design document 
 - **Links:** `{% link docs/X/… %}` resolves to the canonical `https://duckdb.org/docs/X/….html`, and the link text is kept in `content`.
 - **Kramdown attributes, HTML comments, wrapper `<div>`s, empty railroad-diagram containers:** dropped.
 - **`{% include %}`:** these can't be rendered without the site's include files. Tooltips keep their visible text argument. Other includes are replaced by nothing and listed in the build report. The exact rule per include is decided at S3 from what the 24 files contain.
-- **`{{ site.* }}` and `{% if site.* %}`: never substituted with current-release values** (§1.4; owner Q6, approved). The variable becomes a neutral marker `[site:<name>]`, and the chunk gets `has_unrendered_site_variable = true`. The `{% if %}`/`{% endif %}` tags are removed and the enclosed text kept. A test checks that no value from `_config.yml` (for example `1.5.6`, `2.0.1`) is introduced into any chunk by the renderer.
+- **`{{ site.* }}` and `{% if site.* %}`: never substituted with current-release values** (§1.4; author Q6, approved). The variable becomes a neutral marker `[site:<name>]`, and the chunk gets `has_unrendered_site_variable = true`. The `{% if %}`/`{% endif %}` tags are removed and the enclosed text kept. A test checks that no value from `_config.yml` (for example `1.5.6`, `2.0.1`) is introduced into any chunk by the renderer.
 - **Landing pages** (`index.md`) that are only link grids are classified as navigation and excluded, with the reason in the manifest. This is decided per page at S3 and listed.
 
 ### 4.5 HTML-dominated pages
@@ -216,7 +216,7 @@ This refines M1 design §2 ("heading-aware at H2/H3"). **The M1 design document 
   - An unmapped post is `version_status = "unresolved"`, goes to `unresolved.jsonl`, and is excluded from every version-specific output.
 - **GitHub releases (Q4, approved): only v1.2.1, v1.2.2, v1.3.1, v1.3.2.**
   - Version from the tag (`v1.2.1` → series 1.2, `introduced_in` 1.2.1).
-  - The other **17** releases in 1.2.0–2.0.1 (v1.2.0, v1.3.0, v1.4.0–v1.4.5, v1.5.0–v1.5.6, v2.0.0, v2.0.1) are recorded in the manifest as `status = "investigated_not_included"`, with release id, URL, publish date and body hash. They produce no chunks. Adding any of them needs owner approval.
+  - The other **17** releases in 1.2.0–2.0.1 (v1.2.0, v1.3.0, v1.4.0–v1.4.5, v1.5.0–v1.5.6, v2.0.0, v2.0.1) are recorded in the manifest as `status = "investigated_not_included"`, with release id, URL, publish date and body hash. They produce no chunks. Adding any of them needs approval.
 - **Raw copy (Q7, Q8).**
   - The release body is fetched from the GitHub API, written **unchanged** to `data/cache/github_releases/<tag>.md` (git-ignored, local only), and its sha256 is recorded in the committed manifest.
   - **Every build re-verifies the raw copy against that hash; a mismatch stops the build.**
@@ -300,20 +300,20 @@ All of this is well within the free tier, including a CI job that refetches abou
 | # | Risk | Assessment | Proposal |
 |---|---|---|---|
 | L1 | duckdb-web docs, posts and code examples | MIT, "Copyright 2018-2025 Stichting DuckDB Foundation"; the licence covers "the Software and associated documentation files" (M1, VERIFIED). Examples are part of the same repo files | `licence = "MIT"`, copyright and attribution on every chunk; THIRD_PARTY_NOTICES updated |
-| L2 | GitHub release bodies (`duckdb/duckdb`) | The repo is MIT (VERIFIED), but **release text isn't a repository file**, so the licence's coverage of it is **not established** | **Owner Q8 (stricter):** `licence = null`, `licence_status = "unverified"`, plus source URL, release id, retrieval date, content hash and attribution. Raw text is local only, never committed, `redistributable = false`, and excluded from any public corpus until established |
+| L2 | GitHub release bodies (`duckdb/duckdb`) | The repo is MIT (VERIFIED), but **release text isn't a repository file**, so the licence's coverage of it is **not established** | **Author Q8 (stricter):** `licence = null`, `licence_status = "unverified"`, plus source URL, release id, retrieval date, content hash and attribution. Raw text is local only, never committed, `redistributable = false`, and excluded from any public corpus until established |
 | L3 | Contributor handles in release bodies | Public data, but irrelevant to retrieval | Kept in the raw local copy; removed from chunk content (Q7, approved) |
-| P1 | Pinned commit stops being fetchable (upstream force-push or GC) | Low probability; the build would then fail loudly, never silently substitute | Owner Q11: **deferred to S6** (option: a docs snapshot asset on our own GitHub Release, MIT content only, never release notes). **S6: deferred beyond RAG-M3 (S6-D6)**; revisit triggers are in `RAG-M3_S6_ci.md` §5. A loss of the commit is reported loudly by the CI fresh fetch and by `vrag corpus check-upstream` |
-| P2 | Release body edited upstream | Possible. Because the raw copy is not committed (Q8), a fresh build depends on GitHub still serving the same text | Hash in the committed manifest; mismatch stops the build and names the release; `vrag corpus check-upstream` reports drift (implemented in S6b: read-only, exit 0/1/2, release text never shown; `RAG-M3_S6_ci.md` §4); never auto-updates. Recovery needs owner decision (§9.3 U2) |
+| P1 | Pinned commit stops being fetchable (upstream force-push or GC) | Low probability; the build would then fail loudly, never silently substitute | Author Q11: **deferred to S6** (option: a docs snapshot asset on our own GitHub Release, MIT content only, never release notes). **S6: deferred beyond RAG-M3 (S6-D6)**; revisit triggers are in `RAG-M3_S6_ci.md` §5. A loss of the commit is reported loudly by the CI fresh fetch and by `vrag corpus check-upstream` |
+| P2 | Release body edited upstream | Possible. Because the raw copy is not committed (Q8), a fresh build depends on GitHub still serving the same text | Hash in the committed manifest; mismatch stops the build and names the release; `vrag corpus check-upstream` reports drift (implemented in S6b: read-only, exit 0/1/2, release text never shown; `RAG-M3_S6_ci.md` §4); never auto-updates. Recovery needs design decision (§9.3 U2) |
 | P3 | Docs pages wrong for their version (A3) | One verified case | Not addressed by M3. Chunks are provenance, not truth; conflicts are handled at RAG-M4 (`EvidenceConflict`) |
 | P4 | `{{ site.* }}` injecting current versions into archived pages | VERIFIED risk (§1.4) | Never substituted (§4.4) |
 
 ## 8. Implementation stages (small and reviewable)
 
-**Stage protocol (owner Q10).** After each stage:
+**Stage protocol (author Q10).** After each stage:
 1. Show the changed files.
 2. Run the relevant tests.
 3. Present the evidence and results.
-4. **Wait for owner approval.**
+4. **Wait for approval.**
 5. Only then create that stage's commit.
 
 **No push without explicit approval.**
@@ -325,13 +325,13 @@ All of this is well within the free tier, including a CI job that refetches abou
 | **S3 Parser** | Markdown blocks, cleanup rules, HTML extractor, include/landing-page decisions | **Built (2026-11-21):** `docs/design/RAG-M3_S3_parsing.md`, `docs/reports/RAG-M3_S3_source_inspection.md`, `docs/reports/RAG-M3_S3_samples.md`; markdown-it-py 4.3.0 added (exact pin), PyYAML not needed. **S3b:** conditional branches (option B) and the 17 release posts (manifest schema 3) | After approval |
 | **S4 Sections and chunker** | Section tree, merge and split, IDs | Fixture tests (empty, malformed, duplicate, very long); sample chunks per version for review. **Done (2026-11-21):** S4a–S4d, `RAG-M3_S4_chunking.md`, `docs/reports/RAG-M3_S4_chunking.md`, `docs/reports/RAG-M3_S4d_release_notes.md` | One commit after S4d (S4-D7) |
 | **S5 Build and validate** | Deterministic build, `unresolved.jsonl`, build report, `vrag corpus validate` | Two builds byte-identical; validation passes; counts per version and kind reported. **Complete:** decisions S5-D1 to S5-D10, `RAG-M3_S5_build.md`; S5a, S5b and S5c approved; committed as `d471e1e` (not pushed) | One commit after S5c (S5-D10): done |
-| **S6 CI and docs** | `corpus-rebuild` CI job (fresh checkout: fetch, verify, build twice, compare, validate); README, notices, DEVELOPMENT.md, tracker. **API access in CI uses only the built-in Actions `GITHUB_TOKEN` (passed as the `GITHUB_TOKEN` environment variable, which the release fetcher reads); no personal tokens and no committed secrets** (owner, 2026-11-21). **As implemented (`RAG-M3_S6_ci.md`):** two independent checkouts, each with its own fresh fetch and build, compared on every `ALL_OUTPUTS` path and its SHA-256; 45 corpus tests with zero skips read from the JUnit XML; only three text-free evidence artifacts (the validation log sanitized); plus the read-only `vrag corpus check-upstream` (local or manual, never in CI) | Green CI run on GitHub: **pending** (S6d, after the D10 fresh-clone rehearsal of the S6 commit) | One consolidated S6 commit after S6c (S6-D9); push only with explicit owner approval; then RAG-M3 review |
+| **S6 CI and docs** | `corpus-rebuild` CI job (fresh checkout: fetch, verify, build twice, compare, validate); README, notices, DEVELOPMENT.md, tracker. **API access in CI uses only the built-in Actions `GITHUB_TOKEN` (passed as the `GITHUB_TOKEN` environment variable, which the release fetcher reads); no personal tokens and no committed secrets** (decision, 2026-11-21). **As implemented (`RAG-M3_S6_ci.md`):** two independent checkouts, each with its own fresh fetch and build, compared on every `ALL_OUTPUTS` path and its SHA-256; 45 corpus tests with zero skips read from the JUnit XML; only three text-free evidence artifacts (the validation log sanitized); plus the read-only `vrag corpus check-upstream` (local or manual, never in CI) | Green CI run on GitHub: **pending** (S6d, after the D10 fresh-clone rehearsal of the S6 commit) | One consolidated S6 commit after S6c (S6-D9); push only with explicit approval; then RAG-M3 review |
 
-## 9. Owner decisions
+## 9. Decisions
 
-### 9.1 Decision table (owner, 2026-11-20)
+### 9.1 Decision table (decision, 2026-11-20)
 
-| # | Question | Owner decision | Where applied |
+| # | Question | Decision | Where applied |
 |---|---|---|---|
 | Q1 | Corpus versions | **Approved: five only**: docs 1.2, 1.3, 1.4, 1.5, 2.0 (behaviour packages 1.2.2, 1.3.2, 1.4.5, 1.5.6, 2.0.1). 1.1.3 stays a behaviour-test reference package, not corpus. M1 manifest unchanged | §1.2, §2 |
 | Q2 | Heading levels and merging | **Approved with documented refinement**: H2–H5 (and H6) as boundaries; merge small siblings only when appropriate; hierarchy preserved; **unrelated API functions never merged to meet a size target**; M1 design unchanged; recorded as M3 refinement R1 | §4.1a, §4.2, §5 |
@@ -376,11 +376,11 @@ I recommend against C (information loss) and D (duplication complicates evaluati
 | # | Issue | Proposal | Needs |
 |---|---|---|---|
 | U1 | Q3 | **Decided** (§9.1) | — |
-| U2 | Reproducibility of release notes. Because raw text isn't committed (Q8), a fresh build depends on GitHub still serving the same text. If upstream edits a body, its hash no longer matches and the build stops | **Approved conditionally:** raw text in the ignored cache only; fetched by the recorded release id; every fetch verified against the committed hash; on mismatch stop and show the owner the difference; never silently accept; if unavailable, fail clearly with the reason | — |
-| U3 | IR-5's "done when" in M1 (D14) says the M1 manifest §1.2 table is filled from actual fetches. The owner now says the M1 manifest must not change | **Approved:** release-note evidence goes in the M3 corpus manifest; no RAG-M1 document is modified | — |
-| U4 | PyYAML may not be needed | S3 front-matter scan decides; result reported before adding it | Owner: keep approach; decided after S3 inspection |
-| U5 | Exact handling of the 24 `{% include %}` files and the 5 `index.md` landing pages | Decided per file at S3 from the actual content, listed for review | Owner: keep approach; reviewed individually at S3 |
-| U6 | Reading GitHub Actions results on the private repo (for S6 evidence) | Owner pastes or screenshots the run, or approves installing `gh` | Owner: screenshots or pasted results |
+| U2 | Reproducibility of release notes. Because raw text isn't committed (Q8), a fresh build depends on GitHub still serving the same text. If upstream edits a body, its hash no longer matches and the build stops | **Approved conditionally:** raw text in the ignored cache only; fetched by the recorded release id; every fetch verified against the committed hash; on mismatch stop and show the author the difference; never silently accept; if unavailable, fail clearly with the reason | — |
+| U3 | IR-5's "done when" in M1 (D14) says the M1 manifest §1.2 table is filled from actual fetches. The author now says the M1 manifest must not change | **Approved:** release-note evidence goes in the M3 corpus manifest; no RAG-M1 document is modified | — |
+| U4 | PyYAML may not be needed | S3 front-matter scan decides; result reported before adding it | Decision: keep approach; decided after S3 inspection |
+| U5 | Exact handling of the 24 `{% include %}` files and the 5 `index.md` landing pages | Decided per file at S3 from the actual content, listed for review | Decision: keep approach; reviewed individually at S3 |
+| U6 | Reading GitHub Actions results on the private repo (for S6 evidence) | Author pastes or screenshots the run, or approves installing `gh` | Decision: screenshots or pasted results |
 
 ## 10. Acceptance tests and how each is demonstrated
 

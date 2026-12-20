@@ -94,7 +94,7 @@ def _context(args: argparse.Namespace) -> tuple[list[dict[str, Any]], str, Path]
     if not path.is_file():
         return (
             "the frozen V2 ci-gate split does not exist yet "
-            f"({CI_GATE_SPLIT.as_posix()}; it needs the owner-reviewed benchmark)"
+            f"({CI_GATE_SPLIT.as_posix()}; it needs the hand-reviewed benchmark)"
         )
     items = [json.loads(ln) for ln in path.read_text("utf-8").splitlines() if ln.strip()]
     return items, "ci-gate split (V2)", BASELINE

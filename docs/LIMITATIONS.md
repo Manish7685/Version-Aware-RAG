@@ -1,19 +1,19 @@
 # Scope and limitations (final, small-pilot scope)
 
-P2 is finished as a **small pilot benchmark** by owner decision (2026-11-24; decision sheets D3
+P2 is finished as a **small pilot benchmark** by design decision (2026-11-24; decision sheets D3
 revision and tracker D82). This page lists, in one place, what the project deliberately does not
 do, where it falls short of the roadmap design, and how each shortfall affects the results.
 Nothing here is hidden from the reported numbers: every result file states the split it was
 computed on.
 
-## 1. Owner scope decisions (deliberate, not defects)
+## 1. Author scope decisions (deliberate, not defects)
 
 | Area | Roadmap / design target | What P2 delivers | Decision |
 |---|---|---|---|
 | Benchmark size (M4) | about 500 items (design), later about 200 (planning) | 52 reviewed items, 40 retained after review: test 25, dev 15 (split by change, 0 leakage) | Small pilot plus a separate extension split of 33 items (`vrag benchmark ext`, `benchmark/review/EXT_README.md`) reviewed with AI assistance (reviewer `owner (AI-assisted)`); 54 items are scored for retrieval when pooled |
-| CI-gate split (M9) | 120 V2 items in a separate split | a 48-item gate split (all 15 dev and 33 extension items, owner-reviewed, disjoint from the test split); 45 retrieval-eligible, 3 of them T2; the CI job `eval-gate` enforces it against an approved baseline | Smallest defensible gate (2026-12-19): D5 scaled tolerances, T2 reported but not gated below 20 items; the test split is not reused as a gate |
+| CI-gate split (M9) | 120 V2 items in a separate split | a 48-item gate split (all 15 dev and 33 extension items, hand-reviewed, disjoint from the test split); 45 retrieval-eligible, 3 of them T2; the CI job `eval-gate` enforces it against an approved baseline | Smallest defensible gate (2026-12-19): D5 scaled tolerances, T2 reported but not gated below 20 items; the test split is not reused as a gate |
 | Fine-tuned embedder (M6) | bge-small fine-tuned on dev-split pairs (Colab) | not trained; the code path (`finetune-data`, Colab notebook, `index check-model`, `finetuned` method) exists and is tested but has no model | Documented as not trained |
-| Citation support / faithfulness (M7, Tier M) | NLI judge calibrated on owner labels with agreement reported | scores from the local NLI model at an **uncalibrated** threshold θ = 0.5; reported as diagnostics only | No labelling; uncalibrated |
+| Citation support / faithfulness (M7, Tier M) | NLI judge calibrated on author labels with agreement reported | scores from the local NLI model at an **uncalibrated** threshold θ = 0.5; reported as diagnostics only | No labelling; uncalibrated |
 | Deployment (M12) | public deployment answering a real question | local Docker (`docker compose up --build`, 127.0.0.1:8000) is the official deployment | Local Docker accepted |
 
 ## 2. Benchmark limitations
@@ -26,7 +26,7 @@ computed on.
   items and T5 (abstention) 5 of 12; their accept-or-minor-edit rates (57% and 42%) are below the
   pilot's 80% threshold. Replacements were not drafted. Abstention precision/recall and multi-hop
   results are therefore especially uncertain.
-- **AI-assisted review.** The owner reviewed and confirmed all 52 decisions with AI assistance;
+- **AI-assisted review.** The author reviewed and confirmed all 52 decisions with AI assistance;
   the decisions agree with the AI-generated recommendations on every row. Two AI systems shaped
   the labels, so the benchmark is not an independent human annotation. Review times are estimates,
   not measurements.
@@ -75,7 +75,7 @@ The canonical probe run was recorded on 2026-11-24 at commit `ac9f206` (Windows,
 `data/evidence/runtime_observations.jsonl`, with all control probes identical across the six
 versions; `vrag evidence validate` passes.
 
-Canonical observations were recorded and validated for all probes referenced by the benchmark items. Automatic per-item comparison against runtime observations is not implemented. Items are verified against documentation and owner review; probe consistency remains pending.
+Canonical observations were recorded and validated for all probes referenced by the benchmark items. Automatic per-item comparison against runtime observations is not implemented. Items are verified against documentation and manual review; probe consistency remains pending.
 
 **One observed value is stored as a hash.** The raw DuckDB 2.0.1 error message of observation
 `ro-P05-2.0.1-windows` matched the project's restricted-text privacy scan (a 10-word sequence shared
