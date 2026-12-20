@@ -86,7 +86,7 @@ reproduction on another platform must apply the same redaction for the values to
 
 ## 5. Corpus limitations
 
-See README §17 (licence of release-note text not established; fresh builds depend on GitHub serving
+See [`DEVELOPMENT.md`](../DEVELOPMENT.md#corpus-limitations), "Corpus limitations" (licence of release-note text not established; fresh builds depend on GitHub serving
 the pinned docs commit; four known `validate` warnings).
 
 ## 6. What would lift these limitations
