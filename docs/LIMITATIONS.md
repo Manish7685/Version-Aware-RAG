@@ -11,7 +11,7 @@ computed on.
 | Area | Roadmap / design target | What P2 delivers | Decision |
 |---|---|---|---|
 | Benchmark size (M4) | about 500 items (design), later about 200 (planning) | 52 reviewed items, 40 retained after review: test 25, dev 15 (split by change, 0 leakage) | Small pilot plus a separate extension split of 33 items (`vrag benchmark ext`, `benchmark/review/EXT_README.md`) reviewed with AI assistance (reviewer `owner (AI-assisted)`); 54 items are scored for retrieval when pooled |
-| CI-gate split (M9) | 120 V2 items in a separate split | none; the gate is demonstrated locally with neutral, benign and injected scenarios and two demo patches (`docs/gate_demo/`); the CI job `eval-gate` stays dormant | Local demonstration only; the test split is not reused as a gate |
+| CI-gate split (M9) | 120 V2 items in a separate split | a 48-item gate split (all 15 dev and 33 extension items, owner-reviewed, disjoint from the test split); 45 retrieval-eligible, 3 of them T2; the CI job `eval-gate` enforces it against an approved baseline | Smallest defensible gate (2026-12-19): D5 scaled tolerances, T2 reported but not gated below 20 items; the test split is not reused as a gate |
 | Fine-tuned embedder (M6) | bge-small fine-tuned on dev-split pairs (Colab) | not trained; the code path (`finetune-data`, Colab notebook, `index check-model`, `finetuned` method) exists and is tested but has no model | Documented as not trained |
 | Citation support / faithfulness (M7, Tier M) | NLI judge calibrated on owner labels with agreement reported | scores from the local NLI model at an **uncalibrated** threshold θ = 0.5; reported as diagnostics only | No labelling; uncalibrated |
 | Deployment (M12) | public deployment answering a real question | local Docker (`docker compose up --build`, 127.0.0.1:8000) is the official deployment | Local Docker accepted |
@@ -41,8 +41,10 @@ computed on.
   1.8 GB of vectors does not fit the CPU budget).
 - The NLI judge (`cross-encoder/nli-deberta-v3-xsmall`) is small and uncalibrated; support and
   faithfulness numbers are not comparable to calibrated judges.
-- The CI gate's thresholds (τ, C) are the design defaults; the scaling direction was approved (D5)
-  but no numbers were calibrated for an enforced split, because none exists.
+- The CI gate's thresholds follow the approved D5 rule on the 48-item split: nDCG@10 and VCR@10 keep
+  the design values (0.02/0.05), Recall@10 uses 3/n and 7/n (0.067/0.156), T2 is not gated. Calibration
+  gave 9/9 scenarios as expected (`docs/results/gate_calibration.md`); 45 items detect only clear
+  regressions.
 - The answer-level filter comparison (`vrag eval answer-filter`) is one model, one prompt that names
   the version and labels each passage, one retriever (hybrid), 25 items and 22 answerable: the
   exact sign test has 6 disagreements. It shows abstention, not wrong-version answers, as the

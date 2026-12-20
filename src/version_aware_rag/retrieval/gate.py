@@ -10,6 +10,10 @@ items), Recall@10 (T2 slice) and VCR@10 (all items, an increase is worse). Per m
   L = 0.625th percentile (``numpy.quantile``, ``linear``), S = L > 0;
 - band: none (R <= 0), negligible (0 < R < tau), meaningful (tau <= R < C), gross (R >= C);
 - outcome table of §6.2; overall = worst of ERROR > BLOCK > WARN > PASS + note > PASS.
+- tolerances scale with the split (owner decision D5, ``tolerances``): Recall@10 uses
+  tau = max(0.025, 3/n) and C = max(0.060, 7/n); Recall@10 on T2 is gated only with at least
+  ``T2_MIN_ITEMS`` T2 items (tau = max(0.050, 2/n_T2), C = max(0.100, 4/n_T2)), otherwise it is
+  computed and reported as "not gated" and does not enter the overall outcome.
 
 Unrounded values are compared; rounding happens only for display. Stale baselines (item set or
 config hash mismatch), missing items or NaN metrics are ERROR, never PASS.
@@ -34,6 +38,7 @@ TOLERANCES: dict[str, tuple[str, str]] = {  # design §6.3, decimal strings pars
     "recall@10_t2": ("0.050", "0.100"),
     "vcr@10": ("0.020", "0.050"),
 }
+T2_MIN_ITEMS = 20  # D5: below this one T2 item could block on its own
 EXIT = {"PASS": 0, "PASS + note": 0, "WARN": 0, "BLOCK": 1, "ERROR": 2}
 ORDER = ["PASS", "PASS + note", "WARN", "BLOCK", "ERROR"]
 
@@ -47,6 +52,21 @@ class MetricOutcome:
     significant: bool
     outcome: str
     worst_items: tuple[str, ...]
+    gated: bool = True
+
+
+def tolerances(n_items: int, n_t2: int) -> dict[str, tuple[Fraction, Fraction, bool]]:
+    """Per metric (tau, C, gated) for a split of ``n_items`` items, ``n_t2`` of them T2 (D5)."""
+    out = {m: (Fraction(t), Fraction(c), True) for m, (t, c) in TOLERANCES.items()}
+    if n_items:
+        t, c, _ = out["recall@10"]
+        out["recall@10"] = (max(t, Fraction(3, n_items)), max(c, Fraction(7, n_items)), True)
+    t, c, _ = out["recall@10_t2"]
+    if n_t2 >= T2_MIN_ITEMS:
+        out["recall@10_t2"] = (max(t, Fraction(2, n_t2)), max(c, Fraction(4, n_t2)), True)
+    else:
+        out["recall@10_t2"] = (t, c, False)
+    return out
 
 
 def band(r: float | Fraction, tau: Fraction, cap: Fraction) -> str:
@@ -92,7 +112,8 @@ def decide(
         0, len(cluster_ids), size=(resamples, len(cluster_ids))
     )  # same indices for all metrics
     results: list[MetricOutcome] = []
-    for metric, (tau_s, cap_s) in TOLERANCES.items():
+    limits = tolerances(len(items), sum(1 for i in items if types[i] == "T2"))
+    for metric, (tau, cap, gated) in limits.items():
         source = "recall@10" if metric == "recall@10_t2" else metric
         eligible = [i for i in items if (metric != "recall@10_t2" or types[i] == "T2")]
         vals: dict[str, tuple[Any, Any]] = {
@@ -127,7 +148,6 @@ def decide(
         if math.isnan(lower):
             errors.append(f"{metric}: bootstrap undefined")
             continue
-        tau, cap = Fraction(tau_s), Fraction(cap_s)
         b = band(r_bar, tau, cap)
         sig = lower > 0
         worst = tuple(
@@ -136,10 +156,11 @@ def decide(
                 ((i, r) for i, r in r_items.items() if r > 0), key=lambda x: (-x[1], x[0])
             )[:10]
         )
-        results.append(MetricOutcome(metric, float(r_bar), lower, b, sig, outcome(b, sig), worst))
+        verdict = outcome(b, sig) if gated else "not gated"
+        results.append(MetricOutcome(metric, float(r_bar), lower, b, sig, verdict, worst, gated))
     if errors:
         return "ERROR", results, errors
-    overall = max((r.outcome for r in results), key=ORDER.index, default="ERROR")
+    overall = max((r.outcome for r in results if r.gated), key=ORDER.index, default="ERROR")
     return overall, results, errors
 
 

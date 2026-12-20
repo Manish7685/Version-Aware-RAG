@@ -1,5 +1,15 @@
 # Version-Aware RAG
 
+[![CI](https://github.com/Manish7685/Version-Aware-RAG/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Manish7685/Version-Aware-RAG/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Manish7685/Version-Aware-RAG)](https://github.com/Manish7685/Version-Aware-RAG/releases)
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+> **Takeaway:** without a version filter, 70-75% of every retriever's top 10 came from the wrong
+> DuckDB version. Filtering raised MRR@10 by 0.21-0.25 for all five methods (all significant), and the
+> choice of retriever mattered far less: none beat filtered BM25. The catch is that the user has to
+> supply the version, because few questions name one.
+
 Retrieval-augmented question answering over five versions of the DuckDB documentation, with a
 benchmark and an evaluation harness that measure whether a retriever returns evidence for the
 **version the user asked about**.
@@ -26,7 +36,7 @@ answer pipeline cite it or abstain correctly?
 | Fine-tuned embedder | Hard-negative training-data pipeline with leakage checks, Colab notebook, model validation | Implemented and tested; **no model trained, not evaluated** |
 | Answering | Gemini answers grounded in retrieved passages, with citation checks, abstention and a fail-closed privacy audit | Implemented and evaluated |
 | Citation support | Local NLI scoring of citation support and faithfulness | Implemented; threshold calibrated on 103 AI-assisted labels, agreement with them moderate (κ 0.41) |
-| Evaluation gate | Deterministic regression gate for pull requests (seeded bootstrap, fixed outcome table) | Implemented; demonstrated locally; **CI job dormant** |
+| Evaluation gate | Deterministic regression gate for pull requests (seeded bootstrap, fixed outcome table) | **Enforced in CI** (`eval-gate` job) on a 48-item gate split (dev + extension, disjoint from test); calibrated 9/9 scenarios as expected ([report](docs/results/gate_calibration.md)) |
 | Application | FastAPI backend and React UI (ask, search, compare versions, compare methods), Docker Compose | Implemented; run from a fresh clone |
 
 ## Architecture
@@ -186,8 +196,10 @@ the [technical report](docs/reports/RAG_technical_report.md) §7). Version-filte
 - **NLI calibration is weak:** the threshold (0.22) was calibrated on 103 pairs labelled by one
   AI-assisted annotator and agrees with the held-out 97 at accuracy 0.77, κ 0.41. It is not
   calibration against independent human labels.
-- **Evaluation gate dormant:** the gate is demonstrated locally on the pre-review pilot only. It is
-  not enforced in CI, because there is no separate gate split and no approved baseline.
+- **Evaluation gate is small:** it runs on 48 items (45 retrieval-eligible), not the design's 120.
+  Only 3 are T2, so T2 Recall@10 is reported but not gated (owner decision D5), and the Recall@10
+  limits are widened to 3/n and 7/n so one item cannot block. The items come from the dev and
+  extension splits, so they are not held out from development decisions the way the test split is.
 - **Coverage and scoring:** answer results cover all 25 test items (3 were answered after the
   error review, which still lists them as excluded); answer accuracy is a strict lower bound (only
   reviewed aliases are accepted).
